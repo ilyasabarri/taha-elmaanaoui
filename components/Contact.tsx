@@ -8,7 +8,7 @@ import { useLang } from "@/lib/lang-context";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Contact() {
-  const { t } = useLang();
+  const { t, locale } = useLang();
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -201,10 +201,21 @@ export default function Contact() {
 
           {/* Social links */}
           <div className="c-reveal flex flex-col gap-2.5">
-            {["INSTAGRAM", "BEHANCE", "LINKEDIN"].map((social) => (
+            {[
+              {
+                label: "INSTAGRAM",
+                href: "https://www.instagram.com/taha_elmaanaoui/",
+              },
+              {
+                label: "LINKEDIN",
+                href: "https://www.linkedin.com/in/taha-elmaanaoui-21b365304/",
+              },
+            ].map((social) => (
               <a
-                key={social}
-                href="#contact"
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
                 data-cursor
                 className="group flex items-center gap-2"
                 style={{
@@ -217,7 +228,7 @@ export default function Contact() {
                 }}
               >
                 <span className="transition-all duration-300 group-hover:text-[#FF5A4D] group-hover:mr-1">
-                  {social}
+                  {social.label}
                 </span>
                 <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-[#FF5A4D]">
                   ↗
@@ -229,7 +240,7 @@ export default function Contact() {
 
         {/* Semantic footer */}
         <footer
-          className="c-reveal mt-12 pt-6"
+          className="c-reveal mt-12 pt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
           style={{ borderTop: "1px solid rgba(255,255,255,0.12)" }}
         >
           <p
@@ -242,6 +253,50 @@ export default function Contact() {
           >
             {t.contact.tagline}
           </p>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link
+              href="/privacy-policy"
+              data-cursor
+              className="hover:text-[#FF5A4D] transition-colors"
+              style={{
+                fontFamily: "var(--font-space-mono), monospace",
+                fontSize: "0.58rem",
+                letterSpacing: "0.18em",
+                color: "rgba(255,255,255,0.68)",
+                textDecoration: "none",
+              }}
+            >
+              {locale === "fr" ? "CONFIDENTIALITÉ" : "PRIVACY POLICY"}
+            </Link>
+            <Link
+              href="/terms-of-service"
+              data-cursor
+              className="hover:text-[#FF5A4D] transition-colors"
+              style={{
+                fontFamily: "var(--font-space-mono), monospace",
+                fontSize: "0.58rem",
+                letterSpacing: "0.18em",
+                color: "rgba(255,255,255,0.68)",
+                textDecoration: "none",
+              }}
+            >
+              {locale === "fr" ? "CONDITIONS" : "TERMS OF SERVICE"}
+            </Link>
+            <Link
+              href="/refund-policy"
+              data-cursor
+              className="hover:text-[#FF5A4D] transition-colors"
+              style={{
+                fontFamily: "var(--font-space-mono), monospace",
+                fontSize: "0.58rem",
+                letterSpacing: "0.18em",
+                color: "rgba(255,255,255,0.68)",
+                textDecoration: "none",
+              }}
+            >
+              {locale === "fr" ? "REMBOURSEMENT" : "REFUND POLICY"}
+            </Link>
+          </div>
         </footer>
       </div>
     </section>

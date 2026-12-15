@@ -880,6 +880,50 @@ export default function StartAProjectPage() {
           >
             © 2026 TAHA EL MAANAOUI — {locale === "fr" ? "TOUS DROITS RÉSERVÉS" : "ALL RIGHTS RESERVED"}
           </p>
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <Link
+              href="/privacy-policy"
+              data-cursor
+              className="hover:text-[#FF5A4D] transition-colors"
+              style={{
+                fontFamily: "var(--font-space-mono), monospace",
+                fontSize: "0.56rem",
+                letterSpacing: "0.18em",
+                color: "rgba(255,255,255,0.68)",
+                textDecoration: "none",
+              }}
+            >
+              {locale === "fr" ? "CONFIDENTIALITÉ" : "PRIVACY POLICY"}
+            </Link>
+            <Link
+              href="/terms-of-service"
+              data-cursor
+              className="hover:text-[#FF5A4D] transition-colors"
+              style={{
+                fontFamily: "var(--font-space-mono), monospace",
+                fontSize: "0.56rem",
+                letterSpacing: "0.18em",
+                color: "rgba(255,255,255,0.68)",
+                textDecoration: "none",
+              }}
+            >
+              {locale === "fr" ? "CONDITIONS" : "TERMS OF SERVICE"}
+            </Link>
+            <Link
+              href="/refund-policy"
+              data-cursor
+              className="hover:text-[#FF5A4D] transition-colors"
+              style={{
+                fontFamily: "var(--font-space-mono), monospace",
+                fontSize: "0.56rem",
+                letterSpacing: "0.18em",
+                color: "rgba(255,255,255,0.68)",
+                textDecoration: "none",
+              }}
+            >
+              {locale === "fr" ? "REMBOURSEMENT" : "REFUND POLICY"}
+            </Link>
+          </div>
           <Link
             href="/"
             data-cursor
