@@ -1,0 +1,612 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --brand-blue: #E23829;
+    --brand-lime: #FF5A4D;
+    --brand-black: #000000;
+    --bg-void: #050202;
+    --bg-surface: #0e0606;
+    --crimson-deep: #3b0808;
+    --accent-red: #E23829;
+    --accent-coral: #FF5A4D;
+    --accent-glow: rgba(255, 90, 77, 0.35);
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255, 255, 255, 0.8);
+    --text-muted: rgba(255, 255, 255, 0.6);
+    --border-subtle: rgba(255, 255, 255, 0.14);
+    --font-bebas: "Bebas Neue", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: #000000;
+    color: #ffffff;
+    font-family: var(--font-space-grotesk), sans-serif;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: #E23829;
+    color: #ffffff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 3px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #000000;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #E23829;
+    border-radius: 2px;
+  }
+}
+
+/* ─── Fonts ─────────────────────────────────────────── */
+.font-display {
+  font-family: "Bebas Neue", var(--font-space-grotesk), sans-serif;
+}
+
+/* ─── Custom Cursor ─────────────────────────────────── */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  background: #FF5A4D;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999999;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  will-change: transform;
+  transition: width 0.2s ease, height 0.2s ease, background 0.2s ease;
+}
+
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999998;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  will-change: transform;
+  transition: width 0.25s ease, height 0.25s ease, border-color 0.2s ease;
+}
+
+.cursor-dot.cursor-hover {
+  width: 12px;
+  height: 12px;
+  background: #E23829;
+}
+
+.cursor-ring.cursor-hover {
+  width: 60px;
+  height: 60px;
+  border-color: rgba(255, 90, 77, 0.75);
+}
+
+/* ─── Preloader ─────────────────────────────────────── */
+.preloader {
+  position: fixed;
+  inset: 0;
+  background: #000000;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+}
+
+.preloader-progress-bar {
+  width: 200px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+
+.preloader-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #E23829, #FF5A4D);
+  transform-origin: left;
+}
+
+/* ─── Section Labels ────────────────────────────────── */
+.section-label {
+  font-family: var(--font-space-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.38em;
+  color: #FF5A4D;
+  text-transform: uppercase;
+}
+
+/* ─── Glass & Cinema Utilities ──────────────────────── */
+.glass-pill {
+  background: rgba(8, 3, 3, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.btn-primary-glow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.85rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #E23829 0%, #FF5A4D 100%);
+  color: #ffffff;
+  font-family: var(--font-space-mono), monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-decoration: none;
+  border: 1px solid rgba(255, 130, 120, 0.4);
+  box-shadow: 0 0 26px rgba(226, 56, 41, 0.42);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              filter 0.28s ease;
+}
+
+.btn-primary-glow:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 0 42px rgba(255, 90, 77, 0.68);
+  filter: brightness(1.06);
+}
+
+.stat-card {
+  position: relative;
+  padding: 1.25rem 1rem;
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(255, 90, 77, 0.1) 0%, rgba(12, 3, 3, 0.88) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 2px solid rgba(255, 90, 77, 0.55);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 90, 77, 0.55);
+  box-shadow: 0 14px 32px -10px rgba(226, 56, 41, 0.35);
+}
+
+/* ─── Hero Neon Pulse (compositor-only opacity) ────── */
+@keyframes neonPulse {
+  0%, 100% {
+    opacity: 0.88;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.hero-script-glow {
+  animation: neonPulse 4.5s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+/* ─── Glitch Text Effect ────────────────────────────── */
+@keyframes glitch-1 {
+  0%,
+  14%,
+  15%,
+  49%,
+  50%,
+  99%,
+  100% {
+    clip-path: inset(0 0 100% 0);
+    transform: translateX(0);
+  }
+  15%,
+  49% {
+    clip-path: inset(10% 0 60% 0);
+    transform: translateX(-4px);
+  }
+}
+
+@keyframes glitch-2 {
+  0%,
+  20%,
+  21%,
+  60%,
+  61%,
+  99%,
+  100% {
+    clip-path: inset(0 0 100% 0);
+    transform: translateX(0);
+  }
+  21%,
+  60% {
+    clip-path: inset(50% 0 20% 0);
+    transform: translateX(4px);
+  }
+}
+
+.glitch-text {
+  position: relative;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.8;
+}
+
+.glitch-text::before {
+  color: #E23829;
+  animation: glitch-1 4s infinite linear;
+}
+
+.glitch-text::after {
+  color: #FF5A4D;
+  animation: glitch-2 4s infinite linear;
+}
+
+/* ─── Portfolio Carousel ────────────────────────────── */
+.portfolio-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.portfolio-slide.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.portfolio-thumb {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.3s ease,
+              box-shadow 0.35s ease;
+}
+
+.portfolio-thumb:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 90, 77, 0.7);
+  box-shadow: 0 12px 28px -8px rgba(226, 56, 41, 0.45);
+}
+
+.portfolio-thumb.is-active {
+  border-color: #FF5A4D;
+  box-shadow: 0 0 0 1px rgba(255, 90, 77, 0.4), 0 12px 30px -8px rgba(226, 56, 41, 0.55);
+}
+
+/* ─── Service Card Hover ────────────────────────────── */
+.service-item {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(28, 6, 6, 0.88) 0%, rgba(10, 2, 2, 0.94) 100%);
+  overflow: hidden;
+  transition: border-color 0.35s ease,
+              transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.4s ease;
+  will-change: transform;
+}
+
+.service-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #FF5A4D 0%, #E23829 100%);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 3;
+}
+
+.service-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 90, 77, 0.18) 0%,
+    rgba(226, 56, 41, 0.06) 42%,
+    transparent 72%
+  );
+  transition: opacity 0.35s ease;
+  z-index: 1;
+}
+
+.service-item:hover {
+  border-color: rgba(255, 90, 77, 0.65);
+  transform: translateY(-5px);
+  box-shadow: 0 22px 46px -14px rgba(0, 0, 0, 0.85), 0 0 30px -6px rgba(226, 56, 41, 0.32);
+}
+
+.service-item:hover::before {
+  transform: scaleY(1);
+}
+
+.service-item:hover::after {
+  opacity: 1;
+}
+
+.service-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 28%,
+    rgba(255, 130, 118, 0.12) 49%,
+    rgba(255, 255, 255, 0.07) 52%,
+    transparent 74%
+  );
+  transform: translateX(-135%);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.service-item:hover .service-sheen {
+  transform: translateX(135%);
+}
+
+@keyframes eqPulse {
+  0%, 100% {
+    transform: scaleY(0.38);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.service-eq-bar {
+  width: 2.5px;
+  border-radius: 9999px;
+  background: rgba(255, 90, 77, 0.45);
+  transform-origin: bottom;
+  transform: scaleY(0.42);
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.service-item:hover .service-eq-bar {
+  background: #FF5A4D;
+  animation: eqPulse 0.9s ease-in-out infinite;
+}
+
+/* ─── Editor Bracket Cards ───────────────────────────── */
+.editor-bracket {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0d0202;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.35s ease,
+              box-shadow 0.45s ease;
+  will-change: transform;
+}
+
+.editor-bracket:hover {
+  transform: translateY(-7px);
+  border-color: rgba(255, 90, 77, 0.72);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.75), 0 0 34px rgba(226, 56, 41, 0.32);
+}
+
+.editor-bracket-img {
+  transform: scale(1.01);
+  filter: brightness(0.76) contrast(1.06) saturate(0.92);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.55s ease;
+  will-change: transform;
+}
+
+.editor-bracket:hover .editor-bracket-img {
+  transform: scale(1.08);
+  filter: brightness(0.96) contrast(1.08) saturate(1.08);
+}
+
+.editor-bracket-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255, 130, 118, 0.16) 48%,
+    rgba(255, 255, 255, 0.1) 52%,
+    transparent 75%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editor-bracket:hover .editor-bracket-sheen {
+  transform: translateX(130%);
+}
+
+.editor-bracket-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editor-bracket:hover .editor-bracket-corner {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ─── Marquee ───────────────────────────────────────── */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 25s linear infinite;
+}
+.marquee-track-reverse {
+  animation-direction: reverse;
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ─── Noise overlay (pre-baked static WebP tile) ────── */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.032;
+  background-image: url("/noise.webp");
+  background-repeat: repeat;
+  background-size: 128px 128px;
+  transform: translateZ(0);
+}
+
+/* ─── Red section background ────────────────────────── */
+.blue-section,
+.red-section {
+  background: linear-gradient(160deg, #0a0101 0%, #350605 40%, #751210 80%, #e23829 100%);
+}
+
+.blue-section-dark,
+.red-section-dark {
+  background: linear-gradient(160deg, #000000 0%, #1c0303 50%, #3d0706 100%);
+}
+
+/* ─── Text gradient ─────────────────────────────────── */
+.text-gradient-blue,
+.text-gradient-red {
+  background: linear-gradient(135deg, #ffffff 0%, #ff8a80 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-lime,
+.text-gradient-radiant {
+  background: linear-gradient(135deg, #ff5a4d 0%, #e23829 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Line separator ────────────────────────────────── */
+.line-separator {
+  display: inline-block;
+  width: 60px;
+  height: 1px;
+  background: #E23829;
+  vertical-align: middle;
+}
+
+/* ─── Animated border ───────────────────────────────── */
+.border-glow {
+  border: 1px solid rgba(226, 56, 41, 0.35);
+  box-shadow: 0 0 20px rgba(226, 56, 41, 0.15), inset 0 0 20px rgba(226, 56, 41, 0.08);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.border-glow:hover {
+  border-color: rgba(226, 56, 41, 0.75);
+  box-shadow: 0 0 40px rgba(226, 56, 41, 0.3), inset 0 0 20px rgba(226, 56, 41, 0.15);
+}
+
+/* ─── Pill button ───────────────────────────────────── */
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+  font-family: var(--font-space-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+.pill-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 90, 77, 0.65);
+  box-shadow: 0 0 18px rgba(226, 56, 41, 0.25);
+}
+.pill-btn.is-active {
+  background: rgba(226, 56, 41, 0.18);
+  border-color: rgba(255, 90, 77, 0.75);
+  color: #ffffff;
+}
+
+/* ─── Hero canvas ───────────────────────────────────── */
+#hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ─── Scroll indicator ──────────────────────────────── */
+@keyframes scrollBounce {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(6px); opacity: 0.5; }
+}
+.scroll-indicator {
+  animation: scrollBounce 2s ease-in-out infinite;
+}
+
+/* ─── Contact CTA gradient text ─────────────────────── */
+.contact-title {
+  line-height: 0.9;
+}
+
+/* ─── Responsive ────────────────────────────────────── */
+@media (max-width: 768px) {
+  body { cursor: auto; }
+  .cursor-dot, .cursor-ring { display: none; }
+}
