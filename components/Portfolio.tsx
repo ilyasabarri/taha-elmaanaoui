@@ -38,6 +38,8 @@ export default function Portfolio() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
+  const [isNearViewport, setIsNearViewport] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const infoRef = useRef<HTMLDivElement>(null);
@@ -56,6 +58,7 @@ export default function Portfolio() {
       if (next === current) return;
       setIsAnimating(true);
       setIsPaused(false);
+      setVideoReady(false);
       setProgress(0);
       setCurrentTime(0);
 
@@ -96,6 +99,23 @@ export default function Portfolio() {
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [current, goTo, modalOpen]);
+
+  // Warm up video preload when user scrolls within 700px of #work
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const preloaderObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsNearViewport(true);
+          preloaderObserver.disconnect();
+        }
+      },
+      { rootMargin: "700px 0px" }
+    );
+    preloaderObserver.observe(el);
+    return () => preloaderObserver.disconnect();
+  }, []);
 
   // Pause stage video when section is offscreen or when fullscreen modal is open
   useEffect(() => {
@@ -192,6 +212,7 @@ export default function Portfolio() {
             src={project.poster}
             alt=""
             fill
+            loading="eager"
             sizes="100vw"
             style={{ objectFit: "cover", objectPosition: "center", transform: "scale(1.08)" }}
           />
@@ -437,6 +458,8 @@ export default function Portfolio() {
                           src={proj.poster}
                           alt={proj.title}
                           fill
+                          loading="eager"
+                          decoding="async"
                           sizes="(max-width: 640px) 30vw, 12vw"
                           className="transition-transform duration-500 group-hover:scale-105"
                           style={{
@@ -524,17 +547,30 @@ export default function Portfolio() {
                 className="relative w-full overflow-hidden rounded-[18px] bg-black"
                 style={{ aspectRatio: "9/16" }}
               >
+                {/* Instant crisp poster shown immediately until video buffers */}
+                {project.poster && (
+                  <Image
+                    src={project.poster}
+                    alt={project.title}
+                    fill
+                    loading="eager"
+                    sizes="(max-width: 640px) 320px, 355px"
+                    style={{ objectFit: "cover" }}
+                  />
+                )}
                 <video
                   key={project.src}
                   ref={videoRef}
                   src={project.src}
                   poster={project.poster}
-                  preload="metadata"
+                  preload={isNearViewport ? "auto" : "metadata"}
                   autoPlay
                   loop
                   muted={isMuted}
                   playsInline
                   onClick={togglePlay}
+                  onCanPlay={() => setVideoReady(true)}
+                  onPlaying={() => setVideoReady(true)}
                   onTimeUpdate={(e) => {
                     const vid = e.currentTarget;
                     setCurrentTime(vid.currentTime);
@@ -545,11 +581,13 @@ export default function Portfolio() {
                   onLoadedMetadata={(e) => {
                     setDuration(e.currentTarget.duration || 0);
                   }}
+                  className="relative z-[1] transition-opacity duration-300"
                   style={{
                     width: "100%",
                     height: "100%",
                     objectFit: "cover",
                     cursor: "pointer",
+                    opacity: videoReady ? 1 : 0,
                   }}
                 />
 

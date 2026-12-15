@@ -88,6 +88,8 @@ export default function Team() {
           src={media.src}
           alt={member.name}
           fill
+          loading="eager"
+          decoding="async"
           sizes={sizes}
           className="editor-bracket-img"
           style={{
