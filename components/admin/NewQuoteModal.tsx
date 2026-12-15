@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
-import type { ClientQuote } from "@/lib/quotes-store";
+import {
+  submitQuoteToFirestore,
+  type ClientQuote,
+} from "@/lib/quotes-store";
 
 const SERVICE_CHOICES = [
   "Shorts / Reels / TikTok",
@@ -64,27 +67,17 @@ export default function NewQuoteModal({
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch("/api/quotes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          company,
-          referenceUrl,
-          services,
-          budget,
-          timeline,
-          brief,
-        }),
+      const created = await submitQuoteToFirestore({
+        name,
+        email,
+        company,
+        referenceUrl,
+        services,
+        budget,
+        timeline,
+        brief,
       });
-      const data = (await res.json()) as { quote?: ClientQuote; error?: string };
-      if (!res.ok || !data.quote) {
-        setError(data.error || "Unable to create quote.");
-        setSaving(false);
-        return;
-      }
-      onCreated(data.quote);
+      onCreated(created);
       setName("");
       setEmail("");
       setCompany("");
@@ -94,7 +87,7 @@ export default function NewQuoteModal({
       setSaving(false);
       onClose();
     } catch {
-      setError("Network error.");
+      setError("Unable to save quote to Firestore. Check Firestore rules.");
       setSaving(false);
     }
   };

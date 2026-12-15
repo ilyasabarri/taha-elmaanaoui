@@ -4,6 +4,7 @@ import Link from "next/link";
 import gsap from "gsap";
 import CustomCursor from "@/components/CustomCursor";
 import { useLang } from "@/lib/lang-context";
+import { submitQuoteToFirestore } from "@/lib/quotes-store";
 
 const SERVICES_OPTIONS = {
   en: [
@@ -124,32 +125,15 @@ export default function StartAProjectPage() {
     setSubmitError(null);
 
     try {
-      const res = await fetch("/api/quotes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = (await res.json()) as { quote?: { id: string }; error?: string };
-      if (!res.ok || !data.quote) {
-        setSubmitError(
-          data.error ||
-            (locale === "fr"
-              ? "Impossible d'enregistrer votre brief. Veuillez réessayer."
-              : "Could not submit your brief. Please try again.")
-        );
-        setSubmitting(false);
-        return;
-      }
-
-      setSavedQuoteId(data.quote.id);
+      const quote = await submitQuoteToFirestore(formData);
+      setSavedQuoteId(quote.id);
       setSubmitting(false);
       setSubmitted(true);
     } catch {
       setSubmitError(
         locale === "fr"
-          ? "Erreur réseau lors de l'envoi. Veuillez réessayer."
-          : "Network error while sending. Please try again."
+          ? "Impossible d'enregistrer votre brief dans Firebase. Vérifiez les règles Firestore."
+          : "Could not save your brief. Please check your connection or Firestore rules."
       );
       setSubmitting(false);
     }

@@ -1,7 +1,15 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import type { ClientQuote, QuoteStatus } from "@/lib/quotes-store";
+import { signOut } from "firebase/auth";
+import { getFirebaseAuth } from "@/lib/firebase";
+import {
+  deleteQuoteFromFirestore,
+  fetchAllQuotes,
+  updateQuoteInFirestore,
+  type ClientQuote,
+  type QuoteStatus,
+} from "@/lib/quotes-store";
 import QuoteInspectorDrawer, {
   PRIORITY_META,
   STATUS_META,
@@ -20,13 +28,14 @@ const KANBAN_STAGES: QuoteStatus[] = [
 ];
 
 interface AdminDashboardProps {
-  onLogout: () => void;
+  adminEmail: string;
 }
 
-export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
+export default function AdminDashboard({ adminEmail }: AdminDashboardProps) {
   const [quotes, setQuotes] = useState<ClientQuote[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [dbError, setDbError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<NavTab>("overview");
   const [viewMode, setViewMode] = useState<ViewMode>("table");
   const [search, setSearch] = useState("");
@@ -37,34 +46,31 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
 
   const fetchQuotes = useCallback(async () => {
     setRefreshing(true);
+    setDbError(null);
     try {
-      const res = await fetch("/api/quotes", { cache: "no-store" });
-      if (res.status === 401) {
-        onLogout();
-        return;
-      }
-      const data = (await res.json()) as { quotes?: ClientQuote[] };
-      if (Array.isArray(data.quotes)) {
-        setQuotes(data.quotes);
-      }
+      const list = await fetchAllQuotes();
+      setQuotes(list);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : "Could not load Firestore quotes.";
+      setDbError(msg);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [onLogout]);
+  }, []);
 
   useEffect(() => {
     let active = true;
-    fetch("/api/quotes", { cache: "no-store" })
-      .then(async (res) => {
-        if (!active) return;
-        if (res.status === 401) {
-          onLogout();
-          return;
-        }
-        const data = (await res.json()) as { quotes?: ClientQuote[] };
-        if (active && Array.isArray(data.quotes)) {
-          setQuotes(data.quotes);
+    fetchAllQuotes()
+      .then((list) => {
+        if (active) setQuotes(list);
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setDbError(
+            err instanceof Error ? err.message : "Could not load Firestore quotes."
+          );
         }
       })
       .finally(() => {
@@ -73,7 +79,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
     return () => {
       active = false;
     };
-  }, [onLogout]);
+  }, []);
 
   const handleUpdateQuote = async (
     id: string,
@@ -81,30 +87,22 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
       Pick<ClientQuote, "status" | "priority" | "quoteAmount" | "internalNotes" | "starred">
     >
   ) => {
-    const res = await fetch(`/api/quotes/${encodeURIComponent(id)}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(patch),
-    });
-    if (!res.ok) return;
-    const data = (await res.json()) as { quote?: ClientQuote };
-    if (data.quote) {
-      setQuotes((prev) => prev.map((q) => (q.id === id ? data.quote! : q)));
-    }
+    await updateQuoteInFirestore(id, patch);
+    setQuotes((prev) =>
+      prev.map((q) =>
+        q.id === id ? { ...q, ...patch, updatedAt: new Date().toISOString() } : q
+      )
+    );
   };
 
   const handleDeleteQuote = async (id: string) => {
-    const res = await fetch(`/api/quotes/${encodeURIComponent(id)}`, {
-      method: "DELETE",
-    });
-    if (!res.ok) return;
+    await deleteQuoteFromFirestore(id);
     setQuotes((prev) => prev.filter((q) => q.id !== id));
     if (selectedQuoteId === id) setSelectedQuoteId(null);
   };
 
   const handleLogoutClick = async () => {
-    await fetch("/api/admin/auth", { method: "DELETE" });
-    onLogout();
+    await signOut(getFirebaseAuth());
   };
 
   const filteredQuotes = useMemo(() => {
@@ -364,6 +362,18 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
 
         {/* Sidebar Footer Actions */}
         <div className="hidden lg:flex flex-col gap-2 pt-5 border-t border-white/10">
+          <div
+            className="px-3.5 py-2 rounded-lg bg-white/[0.03] border border-white/10 truncate"
+            title={adminEmail}
+            style={{
+              fontFamily: "var(--font-space-mono), monospace",
+              fontSize: "0.54rem",
+              letterSpacing: "0.08em",
+              color: "rgba(255,255,255,0.65)",
+            }}
+          >
+            {adminEmail}
+          </div>
           <Link
             href="/"
             className="px-3.5 py-2 rounded-lg text-white/70 hover:text-white hover:bg-white/5 transition-colors flex items-center justify-between"
@@ -474,6 +484,23 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
             </button>
           </div>
         </header>
+
+        {/* Firestore Permissions / Connection Banner */}
+        {dbError && (
+          <div
+            className="rounded-xl p-4 text-xs"
+            style={{
+              fontFamily: "var(--font-space-mono), monospace",
+              background: "rgba(226, 56, 41, 0.16)",
+              border: "1px solid rgba(255, 90, 77, 0.5)",
+              color: "#ffb4ad",
+              lineHeight: 1.6,
+            }}
+          >
+            FIRESTORE NOTICE: {dbError} — Make sure Cloud Firestore is created and{" "}
+            <code className="text-white">firestore.rules</code> is deployed in your Firebase project.
+          </div>
+        )}
 
         {/* ══════════════ KPI CARDS ══════════════ */}
         <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /quotes/{quoteId} {
+      // Any visitor on /start-a-project can submit a new quote brief
+      allow create: if request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 140
+                    && request.resource.data.email is string
+                    && request.resource.data.email.size() > 2
+                    && request.resource.data.email.size() <= 180
+                    && request.resource.data.brief is string
+                    && request.resource.data.brief.size() > 0
+                    && request.resource.data.brief.size() <= 5000
+                    && request.resource.data.status == "new";
+
+      // Only authenticated studio admin users (added in Firebase Console -> Authentication -> Users)
+      // can read, update, or delete client quotes.
+      // Tip: you can further restrict to a specific email:
+      // && request.auth.token.email == "your-admin-email@gmail.com"
+      allow read, update, delete: if request.auth != null;
+    }
+  }
+}

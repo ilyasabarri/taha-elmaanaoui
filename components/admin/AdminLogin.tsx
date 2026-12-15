@@ -1,12 +1,11 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { getFirebaseAuth } from "@/lib/firebase";
 
-interface AdminLoginProps {
-  onSuccess: () => void;
-}
-
-export default function AdminLogin({ onSuccess }: AdminLoginProps) {
+export default function AdminLogin() {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -18,22 +17,19 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
     setError(null);
 
     try {
-      const res = await fetch("/api/admin/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      });
-
-      if (!res.ok) {
-        const data = (await res.json()) as { error?: string };
-        setError(data.error || "Invalid studio password.");
-        setLoading(false);
-        return;
+      await signInWithEmailAndPassword(getFirebaseAuth(), email.trim(), password);
+    } catch (err: unknown) {
+      const code =
+        typeof err === "object" && err !== null && "code" in err
+          ? String((err as { code?: unknown }).code)
+          : "";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        setError("Invalid admin email or password.");
+      } else if (code === "auth/too-many-requests") {
+        setError("Too many attempts. Please wait a moment and try again.");
+      } else {
+        setError("Unable to sign in. Verify Email/Password auth is enabled in Firebase.");
       }
-
-      onSuccess();
-    } catch {
-      setError("Connection error. Please try again.");
       setLoading(false);
     }
   };
@@ -121,10 +117,45 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
             lineHeight: 1.55,
           }}
         >
-          Sign in to review incoming client briefs, manage production stages, and track studio revenue.
+          Sign in with your Firebase admin account to review incoming client briefs and manage projects.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="admin-email"
+              style={{
+                fontFamily: "var(--font-space-mono), monospace",
+                fontSize: "0.58rem",
+                letterSpacing: "0.22em",
+                color: "rgba(255,255,255,0.78)",
+                display: "block",
+                marginBottom: "0.55rem",
+              }}
+            >
+              ADMIN EMAIL
+            </label>
+            <input
+              id="admin-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@tahaelmaanaoui.com"
+              style={{
+                width: "100%",
+                background: "rgba(0, 0, 0, 0.55)",
+                border: `1px solid ${error ? "#FF5A4D" : "rgba(255,255,255,0.16)"}`,
+                borderRadius: "10px",
+                color: "#ffffff",
+                fontFamily: "var(--font-space-grotesk), sans-serif",
+                fontSize: "0.96rem",
+                padding: "0.85rem 1rem",
+                outline: "none",
+              }}
+            />
+          </div>
+
           <div>
             <label
               htmlFor="admin-password"
@@ -137,7 +168,7 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
                 marginBottom: "0.55rem",
               }}
             >
-              ADMIN ACCESS PASSWORD
+              PASSWORD
             </label>
             <div className="relative">
               <input
@@ -146,7 +177,7 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter studio password"
+                placeholder="Enter password"
                 style={{
                   width: "100%",
                   background: "rgba(0, 0, 0, 0.55)",
@@ -201,7 +232,7 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
               opacity: loading ? 0.65 : 1,
             }}
           >
-            {loading ? "VERIFYING..." : "UNLOCK DASHBOARD"} {!loading && <span>→</span>}
+            {loading ? "SIGNING IN..." : "UNLOCK DASHBOARD"} {!loading && <span>→</span>}
           </button>
         </form>
 
@@ -216,7 +247,7 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
             lineHeight: 1.7,
           }}
         >
-          PROTECTED BY HTTP-ONLY SIGNED SESSION COOKIE
+          SECURED BY FIREBASE AUTHENTICATION &amp; FIRESTORE RULES
         </div>
       </div>
     </div>
