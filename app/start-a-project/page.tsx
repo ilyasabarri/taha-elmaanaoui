@@ -3,40 +3,46 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import CustomCursor from "@/components/CustomCursor";
-import type { Metadata } from "next";
+import { useLang } from "@/lib/lang-context";
 
-const SERVICES_OPTIONS = [
-  "Shorts / Reels / TikTok",
-  "UGC & Product Ads",
-  "Video Sales Letters (VSL)",
-  "Brand Commercials",
-  "YouTube Vlogs & Talking Head",
-  "Video Essays & Documentaries",
-  "Podcasts & SaaS Demos",
-  "Custom Video Edit On Demand",
-];
+const SERVICES_OPTIONS = {
+  en: [
+    "Shorts / Reels / TikTok",
+    "UGC & Product Ads",
+    "Video Sales Letters (VSL)",
+    "Brand Commercials",
+    "YouTube Vlogs & Talking Head",
+    "Video Essays & Documentaries",
+    "Podcasts & SaaS Demos",
+    "Custom Video Edit On Demand",
+  ],
+  fr: [
+    "Shorts / Reels / TikTok",
+    "Publicités UGC & Produit",
+    "Video Sales Letters (VSL)",
+    "Publicités de Marque",
+    "Vlogs YouTube & Face Cam",
+    "Documentaires & Essais Vidéo",
+    "Podcasts & Démos SaaS",
+    "Montage Sur Commande",
+  ],
+} as const;
 
-const BUDGET_OPTIONS = [
-  "Under $500",
-  "$500 – $1,500",
-  "$1,500 – $3,000",
-  "$3,000 – $5,000",
-  "$5,000+",
-  "Let's discuss",
-];
+const BUDGET_OPTIONS = {
+  en: ["Under $500", "$500 – $1,500", "$1,500 – $3,000", "$3,000 – $5,000", "$5,000+", "Let's discuss"],
+  fr: ["Moins de 500 $", "500 $ – 1 500 $", "1 500 $ – 3 000 $", "3 000 $ – 5 000 $", "5 000 $+", "À discuter"],
+} as const;
 
-const TIMELINE_OPTIONS = [
-  "ASAP",
-  "1 – 2 months",
-  "3 – 6 months",
-  "6+ months",
-  "Flexible",
-];
+const TIMELINE_OPTIONS = {
+  en: ["ASAP (48–72h)", "1 – 2 Weeks", "1 Month", "Ongoing Retainer", "Flexible"],
+  fr: ["Urgent (48–72h)", "1 – 2 Semaines", "1 Mois", "Collaboration Continue", "Flexible"],
+} as const;
 
 type FormData = {
   name: string;
   email: string;
   company: string;
+  referenceUrl: string;
   services: string[];
   brief: string;
   budget: string;
@@ -44,12 +50,15 @@ type FormData = {
 };
 
 export default function StartAProjectPage() {
-  const heroRef = useRef<HTMLDivElement>(null);
+  const { locale, toggleLocale } = useLang();
+  const pageRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
+
   const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
     company: "",
+    referenceUrl: "",
     services: [],
     brief: "",
     budget: "",
@@ -57,30 +66,32 @@ export default function StartAProjectPage() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [savedQuoteId, setSavedQuoteId] = useState<string | null>(null);
   const [focusedField, setFocusedField] = useState<string | null>(null);
 
   useEffect(() => {
-    // Hero reveal
-    const tl = gsap.timeline({ delay: 0.1 });
-    tl.fromTo(
-      ".hero-word",
-      { y: "110%", opacity: 0 },
-      { y: "0%", opacity: 1, duration: 1.1, stagger: 0.1, ease: "power4.out" }
-    ).fromTo(
-      ".form-reveal",
-      { y: 30, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: "power3.out" },
-      "-=0.4"
-    );
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ delay: 0.08 });
+      tl.fromTo(
+        ".hero-word",
+        { y: "105%", opacity: 0 },
+        { y: "0%", opacity: 1, duration: 0.95, stagger: 0.09, ease: "power4.out" }
+      ).fromTo(
+        ".form-reveal",
+        { y: 26, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.75, stagger: 0.07, ease: "power3.out", clearProps: "transform" },
+        "-=0.45"
+      );
+    }, pageRef);
 
-    // Mouse parallax without React re-renders
     let rafId = 0;
     let nx = 0;
     let ny = 0;
     const applyGlow = () => {
       rafId = 0;
       if (glowRef.current) {
-        glowRef.current.style.transform = `translate3d(calc(-50% + ${nx * 20}px), ${ny * 15}px, 0)`;
+        glowRef.current.style.transform = `translate3d(calc(-50% + ${nx * 24}px), ${ny * 18}px, 0)`;
       }
     };
     const handleMouse = (e: MouseEvent) => {
@@ -92,6 +103,7 @@ export default function StartAProjectPage() {
     };
     window.addEventListener("mousemove", handleMouse, { passive: true });
     return () => {
+      ctx.revert();
       window.removeEventListener("mousemove", handleMouse);
       if (rafId) cancelAnimationFrame(rafId);
     };
@@ -109,470 +121,788 @@ export default function StartAProjectPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setSubmitError(null);
 
-    // Build mailto body
-    const body = encodeURIComponent(
-      `New Project Inquiry from ${formData.name}\n\n` +
-        `Name: ${formData.name}\n` +
-        `Email: ${formData.email}\n` +
-        `Company: ${formData.company || "Not provided"}\n` +
-        `Services: ${formData.services.join(", ") || "Not specified"}\n` +
-        `Budget: ${formData.budget || "Not specified"}\n` +
-        `Timeline: ${formData.timeline || "Not specified"}\n\n` +
-        `Project Brief:\n${formData.brief}`
-    );
+    try {
+      const res = await fetch("/api/quotes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
 
-    const subject = encodeURIComponent(`New Project Inquiry — ${formData.name}`);
-    const mailtoLink = `mailto:tahaelmaanaoui@gmail.com?subject=${subject}&body=${body}`;
+      const data = (await res.json()) as { quote?: { id: string }; error?: string };
+      if (!res.ok || !data.quote) {
+        setSubmitError(
+          data.error ||
+            (locale === "fr"
+              ? "Impossible d'enregistrer votre brief. Veuillez réessayer."
+              : "Could not submit your brief. Please try again.")
+        );
+        setSubmitting(false);
+        return;
+      }
 
-    // Small delay for UX
-    await new Promise((r) => setTimeout(r, 600));
-
-    // Open mailto via a hidden anchor so the browser doesn't navigate away
-    // from the page (which would prevent the thank-you state from rendering).
-    const a = document.createElement("a");
-    a.href = mailtoLink;
-    a.style.display = "none";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-
-    setSubmitting(false);
-    setSubmitted(true);
+      setSavedQuoteId(data.quote.id);
+      setSubmitting(false);
+      setSubmitted(true);
+    } catch {
+      setSubmitError(
+        locale === "fr"
+          ? "Erreur réseau lors de l'envoi. Veuillez réessayer."
+          : "Network error while sending. Please try again."
+      );
+      setSubmitting(false);
+    }
   };
 
   if (submitted) {
-    return <SuccessState />;
+    return (
+      <SuccessState
+        locale={locale}
+        formData={formData}
+        quoteId={savedQuoteId}
+        onReset={() => setSubmitted(false)}
+      />
+    );
   }
 
+  const serviceList = SERVICES_OPTIONS[locale];
+  const budgetList = BUDGET_OPTIONS[locale];
+  const timelineList = TIMELINE_OPTIONS[locale];
+
+  const stats =
+    locale === "fr"
+      ? [
+          { num: "500+", label: "PROJETS LIVRÉS" },
+          { num: "60+", label: "CLIENTS MONDIAUX" },
+          { num: "24H", label: "RÉPONSE GARANTIE" },
+        ]
+      : [
+          { num: "500+", label: "PROJECTS DELIVERED" },
+          { num: "60+", label: "GLOBAL CLIENTS" },
+          { num: "24H", label: "RESPONSE TIME" },
+        ];
+
   return (
-    <div className="bg-black text-white min-h-screen overflow-x-hidden">
+    <div
+      ref={pageRef}
+      className="min-h-screen text-white overflow-x-hidden"
+      style={{
+        background:
+          "linear-gradient(180deg, #040101 0%, #1c0303 28%, #0c0202 68%, #000000 100%)",
+      }}
+    >
       <CustomCursor />
       <div className="noise-overlay" aria-hidden="true" />
 
-      {/* ── Nav ── */}
-      <ProjectNav />
+      <ProjectNav locale={locale} toggleLocale={toggleLocale} />
 
       {/* ══════════════ HERO ══════════════ */}
-      <section
-        className="relative pt-32 pb-16 px-6 md:px-12 overflow-hidden"
-        style={{ background: "#000000" }}
-      >
-        {/* Red glow */}
+      <section className="relative pt-28 md:pt-36 pb-12 px-6 md:px-12 overflow-hidden">
+        {/* Studio blueprint grid */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(226,56,41,0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(226,56,41,0.055) 1px, transparent 1px)",
+            backgroundSize: "76px 76px",
+          }}
+        />
+
+        {/* Ambient Crimson Spotlight */}
         <div
           ref={glowRef}
           className="absolute pointer-events-none"
           style={{
-            top: "-10%",
+            top: "-15%",
             left: "50%",
             transform: "translate3d(-50%, 0, 0)",
-            width: "80vw",
-            height: "60vh",
+            width: "85vw",
+            height: "65vh",
             borderRadius: "50%",
-            background: "radial-gradient(ellipse, rgba(226,56,41,0.18) 0%, transparent 65%)",
-            filter: "blur(40px)",
-            transition: "transform 0.6s ease-out",
+            background:
+              "radial-gradient(ellipse, rgba(226,56,41,0.26) 0%, rgba(117,18,16,0.12) 40%, transparent 72%)",
           }}
         />
 
-        <div ref={heroRef} className="max-w-7xl mx-auto relative">
-          <div
-            className="section-label mb-8 form-reveal"
-            style={{ opacity: 0 }}
-          >
-            START A PROJECT
+        <div className="max-w-7xl mx-auto relative z-10">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <div className="form-reveal glass-pill inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full">
+              <span
+                className="w-1.5 h-1.5 rounded-full animate-pulse"
+                style={{ background: "#FF5A4D", boxShadow: "0 0 8px #FF5A4D" }}
+              />
+              <span
+                style={{
+                  fontFamily: "var(--font-space-mono), monospace",
+                  fontSize: "0.62rem",
+                  letterSpacing: "0.24em",
+                  color: "rgba(255,255,255,0.9)",
+                }}
+              >
+                {locale === "fr"
+                  ? "OUVERT AUX NOUVEAUX PROJETS · SUR COMMANDE"
+                  : "BOOKING NEW PROJECTS · ON COMMAND"}
+              </span>
+            </div>
+
+            <div
+              className="form-reveal section-label"
+              style={{ opacity: 0 }}
+            >
+              {locale === "fr" ? "DÉMARRER UN PROJET" : "START A PROJECT"}
+            </div>
           </div>
 
-          <h1
-            style={{
-              fontFamily: '"Bebas Neue", sans-serif',
-              fontSize: "clamp(4rem, 12vw, 11rem)",
-              lineHeight: 0.87,
-              overflow: "visible",
-            }}
-          >
-            {["LET'S", "BUILD", "SOMETHING"].map((word, i) => (
-              <span key={i} className="block overflow-hidden">
-                <span
-                  className="hero-word block"
-                  style={{
-                    opacity: 0,
-                    color: i === 2 ? "#E23829" : "white",
-                    transform: "translateY(110%)",
-                  }}
-                >
-                  {word}
-                </span>
-              </span>
-            ))}
-          </h1>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-8">
+              <h1
+                style={{
+                  fontFamily: '"Bebas Neue", sans-serif',
+                  fontSize: "clamp(3.8rem, 10.5vw, 9.2rem)",
+                  lineHeight: 0.87,
+                }}
+              >
+                {(locale === "fr"
+                  ? ["CRÉONS", "QUELQUE", "CHOSE D'UNIQUE"]
+                  : ["LET'S", "EDIT", "SOMETHING ICONIC"]
+                ).map((word, i) => (
+                  <span key={word} className="block overflow-hidden">
+                    <span
+                      className={`hero-word block ${i === 1 ? "text-gradient-red" : ""}`}
+                      style={{
+                        opacity: 0,
+                        color: i === 2 ? "#FF5A4D" : "#ffffff",
+                        textShadow:
+                          i === 2 ? "0 0 36px rgba(226, 56, 41, 0.4)" : "none",
+                        transform: "translateY(105%)",
+                      }}
+                    >
+                      {word}
+                    </span>
+                  </span>
+                ))}
+              </h1>
+            </div>
 
-          <p
-            className="form-reveal mt-8 max-w-lg"
-            style={{
-              fontFamily: "var(--font-space-grotesk), sans-serif",
-              fontSize: "clamp(0.85rem, 1.4vw, 1rem)",
-              color: "rgba(255,255,255,0.78)",
-              letterSpacing: "0.03em",
-              lineHeight: 1.8,
-              opacity: 0,
-            }}
-          >
-            Tell us about your vision. We'll get back to you within 24 hours to
-            talk through next steps.
-          </p>
+            <div className="lg:col-span-4 flex flex-col gap-5">
+              <p
+                className="form-reveal"
+                style={{
+                  fontFamily: "var(--font-space-grotesk), sans-serif",
+                  fontSize: "clamp(0.95rem, 1.25vw, 1.08rem)",
+                  color: "rgba(255,255,255,0.82)",
+                  lineHeight: 1.7,
+                  opacity: 0,
+                }}
+              >
+                {locale === "fr"
+                  ? "Partagez votre vision, vos rushs et vos objectifs. Je travaille directement avec vous sans intermédiaires et vous réponds sous 24h."
+                  : "Share your vision, footage, and goals. I work 1-on-1 with zero middle-men and reply within 24 hours with a clear production plan."}
+              </p>
+
+              {/* Compact 3-stat strip matching Homepage About cards */}
+              <div className="form-reveal grid grid-cols-3 gap-2.5" style={{ opacity: 0 }}>
+                {stats.map((s) => (
+                  <div
+                    key={s.label}
+                    className="stat-card"
+                    style={{ padding: "0.9rem 0.75rem" }}
+                  >
+                    <div
+                      style={{
+                        fontFamily: '"Bebas Neue", sans-serif',
+                        fontSize: "1.9rem",
+                        color: "#ffffff",
+                        lineHeight: 1,
+                        textShadow: "0 0 18px rgba(255, 90, 77, 0.35)",
+                      }}
+                    >
+                      {s.num}
+                    </div>
+                    <div
+                      style={{
+                        fontFamily: "var(--font-space-mono), monospace",
+                        fontSize: "0.52rem",
+                        letterSpacing: "0.14em",
+                        color: "rgba(255,255,255,0.74)",
+                        marginTop: "0.3rem",
+                        lineHeight: 1.35,
+                      }}
+                    >
+                      {s.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ══════════════ FORM ══════════════ */}
-      <section className="py-16 md:py-24 px-6 md:px-12">
+      {/* ══════════════ FORM & LIVE PRODUCTION BRIEF ══════════════ */}
+      <section className="py-10 md:py-16 px-6 md:px-12 relative z-10">
         <div className="max-w-7xl mx-auto">
-          <form onSubmit={handleSubmit} className="space-y-0">
-            {/* Row 1: Name + Email */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 md:gap-px" style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}>
-              <FormField
-                label="YOUR NAME *"
-                id="name"
-                type="text"
-                required
-                placeholder="Full Name"
-                value={formData.name}
-                onChange={(v) => setFormData((p) => ({ ...p, name: v }))}
-                focused={focusedField === "name"}
-                onFocus={() => setFocusedField("name")}
-                onBlur={() => setFocusedField(null)}
-              />
-              <FormField
-                label="YOUR EMAIL *"
-                id="email"
-                type="email"
-                required
-                placeholder="hello@yourcompany.com"
-                value={formData.email}
-                onChange={(v) => setFormData((p) => ({ ...p, email: v }))}
-                focused={focusedField === "email"}
-                onFocus={() => setFocusedField("email")}
-                onBlur={() => setFocusedField(null)}
-                hasBorderLeft
-              />
-            </div>
-
-            {/* Row 2: Company */}
-            <div>
-              <FormField
-                label="COMPANY / BRAND"
-                id="company"
-                type="text"
-                placeholder="Optional"
-                value={formData.company}
-                onChange={(v) => setFormData((p) => ({ ...p, company: v }))}
-                focused={focusedField === "company"}
-                onFocus={() => setFocusedField("company")}
-                onBlur={() => setFocusedField(null)}
-              />
-            </div>
-
-            {/* Row 3: Services */}
-            <div
-              className="form-reveal py-10"
-              style={{
-                borderBottom: "1px solid rgba(255,255,255,0.12)",
-                opacity: 0,
-              }}
-            >
+          <form
+            id="project-brief-form"
+            onSubmit={handleSubmit}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start"
+          >
+            {/* Left 8 Columns: Structured Studio Form Cards */}
+            <div className="lg:col-span-8 flex flex-col gap-6">
+              {/* Step 01: Contact & Brand Details */}
               <div
+                className="form-reveal rounded-2xl p-6 md:p-8"
                 style={{
-                  fontFamily: "var(--font-space-mono), monospace",
-                  fontSize: "0.58rem",
-                  letterSpacing: "0.3em",
-                  color: "rgba(255,255,255,0.75)",
-                  marginBottom: "1.5rem",
+                  background:
+                    "linear-gradient(155deg, rgba(28, 6, 6, 0.88) 0%, rgba(10, 2, 2, 0.94) 100%)",
+                  border: "1px solid rgba(255, 255, 255, 0.12)",
+                  borderTop: "2px solid rgba(255, 90, 77, 0.55)",
+                  opacity: 0,
                 }}
               >
-                SERVICES NEEDED
-              </div>
-              <div className="flex flex-wrap gap-3">
-                {SERVICES_OPTIONS.map((service) => {
-                  const selected = formData.services.includes(service);
-                  return (
-                    <button
-                      key={service}
-                      type="button"
-                      data-cursor
-                      onClick={() => toggleService(service)}
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3">
+                    <span
+                      className="px-2.5 py-0.5 rounded-full"
                       style={{
                         fontFamily: "var(--font-space-mono), monospace",
-                        fontSize: "0.65rem",
-                        letterSpacing: "0.2em",
-                        padding: "0.65rem 1.4rem",
-                        borderRadius: "9999px",
-                        border: selected
-                          ? "1px solid #FF5A4D"
-                          : "1px solid rgba(255,255,255,0.22)",
-                        background: selected ? "linear-gradient(135deg, #E23829 0%, #FF5A4D 100%)" : "rgba(255,255,255,0.03)",
-                        color: selected ? "white" : "rgba(255,255,255,0.78)",
-                        cursor: "none",
-                        transition: "all 0.25s ease",
+                        fontSize: "0.62rem",
+                        letterSpacing: "0.18em",
+                        color: "#FF5A4D",
+                        background: "rgba(226, 56, 41, 0.14)",
+                        border: "1px solid rgba(255, 90, 77, 0.38)",
                       }}
                     >
-                      {service}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Row 4: Brief */}
-            <div>
-              <div className="py-10">
-                <label
-                  htmlFor="brief"
-                  style={{
-                    fontFamily: "var(--font-space-mono), monospace",
-                    fontSize: "0.58rem",
-                    letterSpacing: "0.3em",
-                    color:
-                      focusedField === "brief"
-                        ? "#FF5A4D"
-                        : "rgba(255,255,255,0.75)",
-                    display: "block",
-                    marginBottom: "1rem",
-                    transition: "color 0.3s ease",
-                  }}
-                >
-                  PROJECT BRIEF *
-                </label>
-                <textarea
-                  id="brief"
-                  required
-                  placeholder="Tell us about your project — what are you trying to achieve, who is your audience, any references or inspiration?"
-                  rows={6}
-                  value={formData.brief}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, brief: e.target.value }))
-                  }
-                  onFocus={() => setFocusedField("brief")}
-                  onBlur={() => setFocusedField(null)}
-                  style={{
-                    width: "100%",
-                    background: "transparent",
-                    border: "none",
-                    borderBottom: `1px solid ${focusedField === "brief" ? "#FF5A4D" : "rgba(255,255,255,0.24)"}`,
-                    boxShadow: focusedField === "brief" ? "0 1px 0 0 #FF5A4D" : "none",
-                    color: "white",
-                    fontFamily: "var(--font-space-grotesk), sans-serif",
-                    fontSize: "1rem",
-                    letterSpacing: "0.02em",
-                    lineHeight: 1.7,
-                    padding: "0.5rem 0",
-                    resize: "none",
-                    outline: "none",
-                    transition: "border-color 0.3s ease",
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Row 5: Budget + Timeline */}
-            <div
-              className="form-reveal grid grid-cols-1 md:grid-cols-2 gap-8 py-10"
-              style={{
-                borderBottom: "1px solid rgba(255,255,255,0.07)",
-                opacity: 0,
-              }}
-            >
-              {/* Budget */}
-              <div>
-                <div
-                  style={{
-                    fontFamily: "var(--font-space-mono), monospace",
-                    fontSize: "0.58rem",
-                    letterSpacing: "0.3em",
-                    color: "rgba(255,255,255,0.75)",
-                    marginBottom: "1rem",
-                  }}
-                >
-                  BUDGET RANGE
+                      01
+                    </span>
+                    <h2
+                      style={{
+                        fontFamily: '"Bebas Neue", sans-serif',
+                        fontSize: "1.9rem",
+                        letterSpacing: "0.04em",
+                        color: "#ffffff",
+                        lineHeight: 1,
+                      }}
+                    >
+                      {locale === "fr" ? "VOS COORDONNÉES" : "YOUR DETAILS"}
+                    </h2>
+                  </div>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-space-mono), monospace",
+                      fontSize: "0.56rem",
+                      letterSpacing: "0.2em",
+                      color: "rgba(255,255,255,0.48)",
+                    }}
+                  >
+                    {locale === "fr" ? "REQUIS *" : "REQUIRED *"}
+                  </span>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {BUDGET_OPTIONS.map((opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      data-cursor
-                      onClick={() =>
-                        setFormData((p) => ({
-                          ...p,
-                          budget: p.budget === opt ? "" : opt,
-                        }))
-                      }
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <StudioInput
+                    label={locale === "fr" ? "VOTRE NOM *" : "YOUR NAME *"}
+                    id="name"
+                    type="text"
+                    required
+                    placeholder={locale === "fr" ? "Nom complet" : "Full Name"}
+                    value={formData.name}
+                    onChange={(v) => setFormData((p) => ({ ...p, name: v }))}
+                    focused={focusedField === "name"}
+                    onFocus={() => setFocusedField("name")}
+                    onBlur={() => setFocusedField(null)}
+                  />
+                  <StudioInput
+                    label={locale === "fr" ? "VOTRE EMAIL *" : "YOUR EMAIL *"}
+                    id="email"
+                    type="email"
+                    required
+                    placeholder="hello@yourbrand.com"
+                    value={formData.email}
+                    onChange={(v) => setFormData((p) => ({ ...p, email: v }))}
+                    focused={focusedField === "email"}
+                    onFocus={() => setFocusedField("email")}
+                    onBlur={() => setFocusedField(null)}
+                  />
+                  <StudioInput
+                    label={locale === "fr" ? "MARQUE / CHAÎNE" : "COMPANY / CHANNEL"}
+                    id="company"
+                    type="text"
+                    placeholder={locale === "fr" ? "Optionnel" : "Brand, agency, or channel"}
+                    value={formData.company}
+                    onChange={(v) => setFormData((p) => ({ ...p, company: v }))}
+                    focused={focusedField === "company"}
+                    onFocus={() => setFocusedField("company")}
+                    onBlur={() => setFocusedField(null)}
+                  />
+                  <StudioInput
+                    label={locale === "fr" ? "LIEN RÉFÉRENCE / RUSHS" : "REFERENCE / FOOTAGE LINK"}
+                    id="referenceUrl"
+                    type="url"
+                    placeholder="https://drive.google.com/... or YouTube"
+                    value={formData.referenceUrl}
+                    onChange={(v) => setFormData((p) => ({ ...p, referenceUrl: v }))}
+                    focused={focusedField === "referenceUrl"}
+                    onFocus={() => setFocusedField("referenceUrl")}
+                    onBlur={() => setFocusedField(null)}
+                  />
+                </div>
+              </div>
+
+              {/* Step 02: Services Needed */}
+              <div
+                className="form-reveal rounded-2xl p-6 md:p-8"
+                style={{
+                  background:
+                    "linear-gradient(155deg, rgba(28, 6, 6, 0.88) 0%, rgba(10, 2, 2, 0.94) 100%)",
+                  border: "1px solid rgba(255, 255, 255, 0.12)",
+                  opacity: 0,
+                }}
+              >
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3">
+                    <span
+                      className="px-2.5 py-0.5 rounded-full"
+                      style={{
+                        fontFamily: "var(--font-space-mono), monospace",
+                        fontSize: "0.62rem",
+                        letterSpacing: "0.18em",
+                        color: "#FF5A4D",
+                        background: "rgba(226, 56, 41, 0.14)",
+                        border: "1px solid rgba(255, 90, 77, 0.38)",
+                      }}
+                    >
+                      02
+                    </span>
+                    <h2
+                      style={{
+                        fontFamily: '"Bebas Neue", sans-serif',
+                        fontSize: "1.9rem",
+                        letterSpacing: "0.04em",
+                        color: "#ffffff",
+                        lineHeight: 1,
+                      }}
+                    >
+                      {locale === "fr" ? "DISCIPLINES SOUHAITÉES" : "SERVICES NEEDED"}
+                    </h2>
+                  </div>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-space-mono), monospace",
+                      fontSize: "0.56rem",
+                      letterSpacing: "0.18em",
+                      color: formData.services.length > 0 ? "#FF5A4D" : "rgba(255,255,255,0.48)",
+                    }}
+                  >
+                    {formData.services.length > 0
+                      ? `${formData.services.length} ${locale === "fr" ? "SÉLECTIONNÉ(S)" : "SELECTED"}`
+                      : locale === "fr"
+                      ? "CHOIX MULTIPLES"
+                      : "MULTI-SELECT"}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5">
+                  {serviceList.map((service) => {
+                    const selected = formData.services.includes(service);
+                    return (
+                      <button
+                        key={service}
+                        type="button"
+                        data-cursor
+                        onClick={() => toggleService(service)}
+                        className="transition-all duration-300 hover:-translate-y-0.5"
+                        style={{
+                          fontFamily: "var(--font-space-mono), monospace",
+                          fontSize: "0.64rem",
+                          letterSpacing: "0.16em",
+                          padding: "0.68rem 1.25rem",
+                          borderRadius: "9999px",
+                          border: selected
+                            ? "1px solid rgba(255, 130, 120, 0.7)"
+                            : "1px solid rgba(255,255,255,0.18)",
+                          background: selected
+                            ? "linear-gradient(135deg, #E23829 0%, #FF5A4D 100%)"
+                            : "rgba(255,255,255,0.04)",
+                          boxShadow: selected
+                            ? "0 0 22px rgba(226, 56, 41, 0.45)"
+                            : "none",
+                          color: selected ? "#ffffff" : "rgba(255,255,255,0.8)",
+                          cursor: "none",
+                        }}
+                      >
+                        {selected ? "✓ " : "+ "}
+                        {service}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Step 03: Budget, Timeline & Brief */}
+              <div
+                className="form-reveal rounded-2xl p-6 md:p-8"
+                style={{
+                  background:
+                    "linear-gradient(155deg, rgba(28, 6, 6, 0.88) 0%, rgba(10, 2, 2, 0.94) 100%)",
+                  border: "1px solid rgba(255, 255, 255, 0.12)",
+                  opacity: 0,
+                }}
+              >
+                <div className="flex items-center gap-3 mb-6">
+                  <span
+                    className="px-2.5 py-0.5 rounded-full"
+                    style={{
+                      fontFamily: "var(--font-space-mono), monospace",
+                      fontSize: "0.62rem",
+                      letterSpacing: "0.18em",
+                      color: "#FF5A4D",
+                      background: "rgba(226, 56, 41, 0.14)",
+                      border: "1px solid rgba(255, 90, 77, 0.38)",
+                    }}
+                  >
+                    03
+                  </span>
+                  <h2
+                    style={{
+                      fontFamily: '"Bebas Neue", sans-serif',
+                      fontSize: "1.9rem",
+                      letterSpacing: "0.04em",
+                      color: "#ffffff",
+                      lineHeight: 1,
+                    }}
+                  >
+                    {locale === "fr" ? "BUDGET, DÉLAI & BRIEF" : "SCOPE & PROJECT BRIEF"}
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-7">
+                  <div>
+                    <div
                       style={{
                         fontFamily: "var(--font-space-mono), monospace",
                         fontSize: "0.58rem",
-                        letterSpacing: "0.15em",
-                        padding: "0.5rem 1rem",
-                        borderRadius: "9999px",
-                        border:
-                          formData.budget === opt
-                            ? "1px solid #FF5A4D"
-                            : "1px solid rgba(255,255,255,0.22)",
-                        background:
-                          formData.budget === opt
-                            ? "rgba(255,90,77,0.16)"
-                            : "rgba(255,255,255,0.03)",
-                        color:
-                          formData.budget === opt
-                            ? "#FF5A4D"
-                            : "rgba(255,255,255,0.75)",
-                        cursor: "none",
-                        transition: "all 0.25s ease",
+                        letterSpacing: "0.24em",
+                        color: "rgba(255,255,255,0.72)",
+                        marginBottom: "0.85rem",
                       }}
                     >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-              </div>
+                      {locale === "fr" ? "BUDGET ESTIMÉ" : "BUDGET RANGE"}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {budgetList.map((opt) => {
+                        const active = formData.budget === opt;
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            data-cursor
+                            onClick={() =>
+                              setFormData((p) => ({
+                                ...p,
+                                budget: p.budget === opt ? "" : opt,
+                              }))
+                            }
+                            style={{
+                              fontFamily: "var(--font-space-mono), monospace",
+                              fontSize: "0.58rem",
+                              letterSpacing: "0.14em",
+                              padding: "0.52rem 0.95rem",
+                              borderRadius: "9999px",
+                              border: active
+                                ? "1px solid #FF5A4D"
+                                : "1px solid rgba(255,255,255,0.18)",
+                              background: active
+                                ? "rgba(226, 56, 41, 0.24)"
+                                : "rgba(255,255,255,0.03)",
+                              color: active ? "#ffffff" : "rgba(255,255,255,0.75)",
+                              cursor: "none",
+                              transition: "all 0.25s ease",
+                            }}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
 
-              {/* Timeline */}
-              <div>
-                <div
-                  style={{
-                    fontFamily: "var(--font-space-mono), monospace",
-                    fontSize: "0.58rem",
-                    letterSpacing: "0.3em",
-                    color: "rgba(255,255,255,0.75)",
-                    marginBottom: "1rem",
-                  }}
-                >
-                  TIMELINE
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {TIMELINE_OPTIONS.map((opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      data-cursor
-                      onClick={() =>
-                        setFormData((p) => ({
-                          ...p,
-                          timeline: p.timeline === opt ? "" : opt,
-                        }))
-                      }
+                  <div>
+                    <div
                       style={{
                         fontFamily: "var(--font-space-mono), monospace",
                         fontSize: "0.58rem",
-                        letterSpacing: "0.15em",
-                        padding: "0.5rem 1rem",
-                        borderRadius: "9999px",
-                        border:
-                          formData.timeline === opt
-                            ? "1px solid #FF5A4D"
-                            : "1px solid rgba(255,255,255,0.22)",
-                        background:
-                          formData.timeline === opt
-                            ? "rgba(255,90,77,0.16)"
-                            : "rgba(255,255,255,0.03)",
-                        color:
-                          formData.timeline === opt
-                            ? "#FF5A4D"
-                            : "rgba(255,255,255,0.75)",
-                        cursor: "none",
-                        transition: "all 0.25s ease",
+                        letterSpacing: "0.24em",
+                        color: "rgba(255,255,255,0.72)",
+                        marginBottom: "0.85rem",
                       }}
                     >
-                      {opt}
-                    </button>
-                  ))}
+                      {locale === "fr" ? "DÉLAI SOUHAITÉ" : "TIMELINE"}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {timelineList.map((opt) => {
+                        const active = formData.timeline === opt;
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            data-cursor
+                            onClick={() =>
+                              setFormData((p) => ({
+                                ...p,
+                                timeline: p.timeline === opt ? "" : opt,
+                              }))
+                            }
+                            style={{
+                              fontFamily: "var(--font-space-mono), monospace",
+                              fontSize: "0.58rem",
+                              letterSpacing: "0.14em",
+                              padding: "0.52rem 0.95rem",
+                              borderRadius: "9999px",
+                              border: active
+                                ? "1px solid #FF5A4D"
+                                : "1px solid rgba(255,255,255,0.18)",
+                              background: active
+                                ? "rgba(226, 56, 41, 0.24)"
+                                : "rgba(255,255,255,0.03)",
+                              color: active ? "#ffffff" : "rgba(255,255,255,0.75)",
+                              cursor: "none",
+                              transition: "all 0.25s ease",
+                            }}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Project Brief Textarea */}
+                <div>
+                  <label
+                    htmlFor="brief"
+                    style={{
+                      fontFamily: "var(--font-space-mono), monospace",
+                      fontSize: "0.58rem",
+                      letterSpacing: "0.24em",
+                      color: focusedField === "brief" ? "#FF5A4D" : "rgba(255,255,255,0.75)",
+                      display: "block",
+                      marginBottom: "0.75rem",
+                      transition: "color 0.3s ease",
+                    }}
+                  >
+                    {locale === "fr" ? "BRIEF DU PROJET *" : "PROJECT BRIEF *"}
+                  </label>
+                  <textarea
+                    id="brief"
+                    required
+                    placeholder={
+                      locale === "fr"
+                        ? "Décrivez votre projet : format, durée souhaitée, style de montage, références ou objectifs..."
+                        : "Tell me about your edit — target platform, duration, pacing style, references, or goals..."
+                    }
+                    rows={5}
+                    value={formData.brief}
+                    onChange={(e) => setFormData((p) => ({ ...p, brief: e.target.value }))}
+                    onFocus={() => setFocusedField("brief")}
+                    onBlur={() => setFocusedField(null)}
+                    style={{
+                      width: "100%",
+                      background: "rgba(0, 0, 0, 0.42)",
+                      border: `1px solid ${
+                        focusedField === "brief" ? "#FF5A4D" : "rgba(255,255,255,0.14)"
+                      }`,
+                      borderRadius: "12px",
+                      boxShadow:
+                        focusedField === "brief"
+                          ? "0 0 22px rgba(226, 56, 41, 0.2)"
+                          : "none",
+                      color: "#ffffff",
+                      fontFamily: "var(--font-space-grotesk), sans-serif",
+                      fontSize: "0.98rem",
+                      lineHeight: 1.65,
+                      padding: "1rem 1.15rem",
+                      resize: "vertical",
+                      outline: "none",
+                      transition: "border-color 0.3s ease, box-shadow 0.3s ease",
+                    }}
+                  />
                 </div>
               </div>
             </div>
 
-            {/* Submit */}
-            <div className="form-reveal pt-12 pb-8" style={{ opacity: 0 }}>
-              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                <p
-                  style={{
-                    fontFamily: "var(--font-space-mono), monospace",
-                    fontSize: "0.58rem",
-                    letterSpacing: "0.2em",
-                    color: "rgba(255,255,255,0.68)",
-                    maxWidth: "320px",
-                    lineHeight: 1.8,
-                  }}
-                >
-                  WE RESPOND WITHIN 24H AND TREAT EVERY INQUIRY WITH FULL DISCRETION.
-                </p>
+            {/* Right 4 Columns: Sticky Live Production Summary & Submit */}
+            <aside className="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-5">
+              <div
+                className="form-reveal rounded-2xl p-6 md:p-7"
+                style={{
+                  background:
+                    "linear-gradient(155deg, rgba(226, 56, 41, 0.16) 0%, rgba(14, 3, 3, 0.96) 55%, #070101 100%)",
+                  border: "1px solid rgba(255, 90, 77, 0.35)",
+                  boxShadow: "0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(226, 56, 41, 0.14)",
+                  opacity: 0,
+                }}
+              >
+                <div className="flex items-center justify-between mb-5 pb-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
+                  <div className="section-label" style={{ fontSize: "0.62rem" }}>
+                    {locale === "fr" ? "RÉSUMÉ PRODUCTION" : "LIVE BRIEF SUMMARY"}
+                  </div>
+                  <span
+                    className="w-2 h-2 rounded-full animate-pulse"
+                    style={{ background: "#FF5A4D", boxShadow: "0 0 10px #FF5A4D" }}
+                  />
+                </div>
+
+                <div className="space-y-4 mb-6">
+                  <SummaryRow
+                    label={locale === "fr" ? "CLIENT" : "CLIENT"}
+                    value={formData.name || (locale === "fr" ? "Non renseigné" : "Not entered yet")}
+                    active={Boolean(formData.name)}
+                  />
+                  <SummaryRow
+                    label={locale === "fr" ? "DISCIPLINES" : "SERVICES"}
+                    value={
+                      formData.services.length > 0
+                        ? formData.services.join(" · ")
+                        : locale === "fr"
+                        ? "Aucune sélectionnée"
+                        : "Select above"
+                    }
+                    active={formData.services.length > 0}
+                  />
+                  <div className="grid grid-cols-2 gap-3 pt-1">
+                    <SummaryRow
+                      label={locale === "fr" ? "BUDGET" : "BUDGET"}
+                      value={formData.budget || "—"}
+                      active={Boolean(formData.budget)}
+                    />
+                    <SummaryRow
+                      label={locale === "fr" ? "DÉLAI" : "TIMELINE"}
+                      value={formData.timeline || "—"}
+                      active={Boolean(formData.timeline)}
+                    />
+                  </div>
+                </div>
+
+                {submitError && (
+                  <div
+                    className="mb-4 rounded-xl px-4 py-3 text-xs"
+                    style={{
+                      fontFamily: "var(--font-space-mono), monospace",
+                      background: "rgba(226, 56, 41, 0.16)",
+                      border: "1px solid rgba(255, 90, 77, 0.55)",
+                      color: "#ffb4ad",
+                    }}
+                  >
+                    {submitError}
+                  </div>
+                )}
 
                 <button
                   type="submit"
                   disabled={submitting}
                   data-cursor
-                  className="group relative overflow-hidden hover:shadow-[0_0_38px_rgba(255,90,77,0.55)]"
+                  className="btn-primary-glow w-full justify-center"
                   style={{
-                    padding: "1.4rem 3.5rem",
-                    border: "1px solid #E23829",
-                    borderRadius: "9999px",
-                    background: "transparent",
-                    fontFamily: "var(--font-space-mono), monospace",
-                    fontSize: "0.75rem",
-                    letterSpacing: "0.25em",
-                    color: "white",
+                    padding: "1.1rem 1.8rem",
+                    fontSize: "0.74rem",
                     cursor: "none",
-                    transition: "color 0.4s ease",
-                    opacity: submitting ? 0.6 : 1,
+                    opacity: submitting ? 0.65 : 1,
                   }}
                 >
-                  <span
-                    className="absolute inset-0 rounded-full origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-out"
-                    style={{
-                      background: "linear-gradient(135deg, #E23829 0%, #FF5A4D 100%)",
-                    }}
-                  />
-                  <span className="relative z-10 flex items-center gap-3">
-                    {submitting ? "SENDING..." : "SEND YOUR BRIEF"}
-                    {!submitting && (
-                      <span className="transition-transform duration-300 group-hover:translate-x-1">
-                        →
-                      </span>
-                    )}
-                  </span>
+                  {submitting
+                    ? locale === "fr"
+                      ? "ENVOI EN COURS..."
+                      : "PREPARING BRIEF..."
+                    : locale === "fr"
+                    ? "ENVOYER VOTRE BRIEF"
+                    : "SEND YOUR BRIEF"}
+                  {!submitting && <span>→</span>}
                 </button>
+
+                <p
+                  className="mt-4 text-center"
+                  style={{
+                    fontFamily: "var(--font-space-mono), monospace",
+                    fontSize: "0.56rem",
+                    letterSpacing: "0.16em",
+                    color: "rgba(255,255,255,0.58)",
+                    lineHeight: 1.7,
+                  }}
+                >
+                  {locale === "fr"
+                    ? "RÉPONSE SOUS 24H · CONFIDENTIALITÉ TOTALE"
+                    : "24H RESPONSE · FULL NDA DISCRETION"}
+                </p>
               </div>
-            </div>
+
+              {/* Direct Email Card */}
+              <div
+                className="form-reveal rounded-2xl p-5 flex items-center justify-between gap-4"
+                style={{
+                  background: "rgba(12, 3, 3, 0.85)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  opacity: 0,
+                }}
+              >
+                <div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-space-mono), monospace",
+                      fontSize: "0.56rem",
+                      letterSpacing: "0.22em",
+                      color: "#FF5A4D",
+                      marginBottom: "0.25rem",
+                    }}
+                  >
+                    {locale === "fr" ? "EMAIL DIRECT" : "DIRECT EMAIL"}
+                  </div>
+                  <a
+                    href="mailto:tahaelmaanaoui@gmail.com"
+                    data-cursor
+                    className="hover:text-[#FF5A4D] transition-colors"
+                    style={{
+                      fontFamily: "var(--font-space-grotesk), sans-serif",
+                      fontSize: "0.92rem",
+                      color: "#ffffff",
+                      textDecoration: "none",
+                    }}
+                  >
+                    tahaelmaanaoui@gmail.com
+                  </a>
+                </div>
+                <span className="text-[#FF5A4D] text-lg">↗</span>
+              </div>
+            </aside>
           </form>
         </div>
       </section>
 
       {/* Footer */}
       <footer
-        className="px-6 md:px-12 py-8"
-        style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
+        className="px-6 md:px-12 py-8 mt-8"
+        style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}
       >
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <p
             style={{
               fontFamily: "var(--font-space-mono), monospace",
-              fontSize: "0.55rem",
+              fontSize: "0.58rem",
               letterSpacing: "0.2em",
               color: "rgba(255,255,255,0.58)",
             }}
           >
-            © 2026 TAHA EL MAANAOUI — ALL RIGHTS RESERVED
+            © 2026 TAHA EL MAANAOUI — {locale === "fr" ? "TOUS DROITS RÉSERVÉS" : "ALL RIGHTS RESERVED"}
           </p>
           <Link
             href="/"
-            style={{
-              fontFamily: "var(--font-space-mono), monospace",
-              fontSize: "0.6rem",
-              letterSpacing: "0.25em",
-              color: "rgba(255,255,255,0.75)",
-              textDecoration: "none",
-              transition: "color 0.3s ease",
-            }}
-            className="hover:text-white"
+            data-cursor
+            className="pill-btn text-white/80 hover:text-white"
+            style={{ textDecoration: "none", cursor: "none" }}
           >
-            ← BACK TO HOME
+            ← {locale === "fr" ? "RETOUR À L'ACCUEIL" : "BACK TO HOME"}
           </Link>
         </div>
       </footer>
@@ -582,61 +912,99 @@ export default function StartAProjectPage() {
 
 /* ─── Sub-components ─────────────────────────────────────────── */
 
-function ProjectNav() {
+function ProjectNav({
+  locale,
+  toggleLocale,
+}: {
+  locale: "en" | "fr";
+  toggleLocale: () => void;
+}) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
+    let rafPending = false;
+    const onScroll = () => {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          const next = window.scrollY > 40;
+          setScrolled((prev) => (prev === next ? prev : next));
+        });
+      }
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-10 py-4 transition-all duration-500"
+      className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-10 py-3.5 transition-all duration-500"
       style={{
-        background: scrolled ? "rgba(0,0,0,0.85)" : "transparent",
+        background: scrolled ? "rgba(5, 2, 2, 0.85)" : "transparent",
         backdropFilter: scrolled ? "blur(14px)" : "none",
-        borderBottom: scrolled ? "1px solid rgba(255,255,255,0.05)" : "none",
+        WebkitBackdropFilter: scrolled ? "blur(14px)" : "none",
+        borderBottom: scrolled
+          ? "1px solid rgba(255, 255, 255, 0.08)"
+          : "1px solid transparent",
       }}
     >
       <Link
         href="/"
         data-cursor
-        className="group flex items-center gap-2"
-        style={{ textDecoration: "none" }}
+        className="pill-btn glass-pill text-white/85 hover:text-white"
+        style={{ textDecoration: "none", cursor: "none" }}
+      >
+        ← {locale === "fr" ? "ACCUEIL" : "HOME"}
+      </Link>
+
+      <Link
+        href="/"
+        data-cursor
+        className="hidden sm:flex items-center gap-2.5"
+        style={{ textDecoration: "none", cursor: "none" }}
       >
         <span
+          className="w-2 h-2 rounded-full"
           style={{
-            fontFamily: "var(--font-space-mono), monospace",
-            fontSize: "0.6rem",
-            letterSpacing: "0.3em",
-            color: "rgba(255,255,255,0.45)",
-            transition: "color 0.3s ease",
+            background: "#FF5A4D",
+            boxShadow: "0 0 10px rgba(255, 90, 77, 0.8)",
           }}
-          className="group-hover:text-white"
+        />
+        <span
+          style={{
+            fontFamily: '"Bebas Neue", sans-serif',
+            fontSize: "1.15rem",
+            letterSpacing: "0.22em",
+            color: "#ffffff",
+          }}
         >
-          ← HOME
+          TAHA EL MAANAOUI
         </span>
       </Link>
 
-      <div
+      <button
+        type="button"
+        onClick={toggleLocale}
+        data-cursor
+        className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-mono transition-all duration-300 hover:border-[#FF5A4D]"
         style={{
-          fontFamily: '"Bebas Neue", sans-serif',
-          fontSize: "1rem",
-          letterSpacing: "0.25em",
-          color: "white",
+          border: "1px solid rgba(255,90,77,0.45)",
+          color: "#FF5A4D",
+          letterSpacing: "0.15em",
+          background: "rgba(226,56,41,0.12)",
+          cursor: "none",
         }}
       >
-        TAHA EL MAANAOUI
-      </div>
-
-      <div style={{ width: "80px" }} />
+        <span className={locale === "en" ? "opacity-100 font-bold" : "opacity-45"}>EN</span>
+        <span className="opacity-35">/</span>
+        <span className={locale === "fr" ? "opacity-100 font-bold" : "opacity-45"}>FR</span>
+      </button>
     </nav>
   );
 }
 
-function FormField({
+function StudioInput({
   label,
   id,
   type,
@@ -647,7 +1015,6 @@ function FormField({
   focused,
   onFocus,
   onBlur,
-  hasBorderLeft,
 }: {
   label: string;
   id: string;
@@ -659,27 +1026,19 @@ function FormField({
   focused: boolean;
   onFocus: () => void;
   onBlur: () => void;
-  hasBorderLeft?: boolean;
 }) {
   return (
-    <div
-      className="form-reveal py-10"
-      style={{
-        paddingLeft: hasBorderLeft ? "2rem" : "0",
-        borderLeft: hasBorderLeft ? "1px solid rgba(255,255,255,0.07)" : "none",
-        opacity: 0,
-      }}
-    >
+    <div>
       <label
         htmlFor={id}
         style={{
           fontFamily: "var(--font-space-mono), monospace",
           fontSize: "0.58rem",
-          letterSpacing: "0.3em",
+          letterSpacing: "0.24em",
           color: focused ? "#FF5A4D" : "rgba(255,255,255,0.75)",
           display: "block",
-          marginBottom: "1rem",
-          transition: "color 0.3s ease",
+          marginBottom: "0.6rem",
+          transition: "color 0.25s ease",
         }}
       >
         {label}
@@ -695,71 +1054,171 @@ function FormField({
         onBlur={onBlur}
         style={{
           width: "100%",
-          background: "transparent",
-          border: "none",
-          borderBottom: `1px solid ${focused ? "#FF5A4D" : "rgba(255,255,255,0.24)"}`,
-          boxShadow: focused ? "0 1px 0 0 #FF5A4D" : "none",
-          color: "white",
+          background: "rgba(0, 0, 0, 0.42)",
+          border: `1px solid ${focused ? "#FF5A4D" : "rgba(255,255,255,0.14)"}`,
+          borderRadius: "10px",
+          boxShadow: focused ? "0 0 20px rgba(226, 56, 41, 0.2)" : "none",
+          color: "#ffffff",
           fontFamily: "var(--font-space-grotesk), sans-serif",
-          fontSize: "1.1rem",
-          letterSpacing: "0.02em",
-          padding: "0.5rem 0",
+          fontSize: "0.98rem",
+          padding: "0.85rem 1rem",
           outline: "none",
-          transition: "border-color 0.3s ease",
+          transition: "border-color 0.25s ease, box-shadow 0.25s ease",
         }}
       />
     </div>
   );
 }
 
-function SuccessState() {
+function SummaryRow({
+  label,
+  value,
+  active,
+}: {
+  label: string;
+  value: string;
+  active: boolean;
+}) {
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center px-6 text-center"
-      style={{ background: "#000000" }}
+      className="rounded-xl p-3"
+      style={{
+        background: "rgba(0, 0, 0, 0.35)",
+        border: `1px solid ${active ? "rgba(255, 90, 77, 0.35)" : "rgba(255,255,255,0.07)"}`,
+      }}
+    >
+      <div
+        style={{
+          fontFamily: "var(--font-space-mono), monospace",
+          fontSize: "0.52rem",
+          letterSpacing: "0.2em",
+          color: "#FF5A4D",
+          marginBottom: "0.25rem",
+        }}
+      >
+        {label}
+      </div>
+      <div
+        style={{
+          fontFamily: "var(--font-space-grotesk), sans-serif",
+          fontSize: "0.84rem",
+          color: active ? "#ffffff" : "rgba(255,255,255,0.48)",
+          lineHeight: 1.4,
+          wordBreak: "break-word",
+        }}
+      >
+        {value}
+      </div>
+    </div>
+  );
+}
+
+function SuccessState({
+  locale,
+  formData,
+  quoteId,
+  onReset,
+}: {
+  locale: "en" | "fr";
+  formData: FormData;
+  quoteId: string | null;
+  onReset: () => void;
+}) {
+  const mailtoHref = `mailto:tahaelmaanaoui@gmail.com?subject=${encodeURIComponent(
+    `Project Quote ${quoteId ? `[${quoteId}] ` : ""}— ${formData.name}`
+  )}&body=${encodeURIComponent(
+    `Reference: ${quoteId || "N/A"}\nName: ${formData.name}\nServices: ${
+      formData.services.join(", ") || "N/A"
+    }\nBudget: ${formData.budget || "N/A"}\nTimeline: ${
+      formData.timeline || "N/A"
+    }\n\nBrief:\n${formData.brief}`
+  )}`;
+
+  return (
+    <div
+      className="min-h-screen flex flex-col items-center justify-center px-6 text-center relative overflow-hidden"
+      style={{
+        background:
+          "radial-gradient(circle at 50% 45%, rgba(226,56,41,0.22) 0%, #140202 45%, #000000 100%)",
+      }}
     >
       <CustomCursor />
       <div className="noise-overlay" aria-hidden="true" />
-      <div
-        style={{
-          fontFamily: '"Bebas Neue", sans-serif',
-          fontSize: "clamp(4rem, 12vw, 10rem)",
-          lineHeight: 0.9,
-          color: "white",
-          marginBottom: "2rem",
-        }}
-      >
-        YOUR BRIEF{" "}
-        <span style={{ color: "#FF5A4D" }}>IS ON ITS WAY</span>
+
+      <div className="relative z-10 max-w-2xl">
+        <div className="glass-pill inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full mb-7">
+          <span
+            className="w-2 h-2 rounded-full"
+            style={{ background: "#FF5A4D", boxShadow: "0 0 10px #FF5A4D" }}
+          />
+          <span
+            style={{
+              fontFamily: "var(--font-space-mono), monospace",
+              fontSize: "0.62rem",
+              letterSpacing: "0.24em",
+              color: "#ffffff",
+            }}
+          >
+            {quoteId
+              ? `${locale === "fr" ? "DEVIS ENREGISTRÉ" : "QUOTE SAVED"} · ${quoteId}`
+              : locale === "fr"
+              ? "BRIEF ENREGISTRÉ"
+              : "BRIEF SAVED"}
+          </span>
+        </div>
+
+        <h1
+          style={{
+            fontFamily: '"Bebas Neue", sans-serif',
+            fontSize: "clamp(3.6rem, 10vw, 8rem)",
+            lineHeight: 0.9,
+            color: "#ffffff",
+            marginBottom: "1.25rem",
+          }}
+        >
+          {locale === "fr" ? "VOTRE BRIEF " : "YOUR BRIEF "}
+          <span className="text-gradient-radiant">
+            {locale === "fr" ? "EST ENREGISTRÉ" : "IS SAVED"}
+          </span>
+        </h1>
+
+        <p
+          style={{
+            fontFamily: "var(--font-space-grotesk), sans-serif",
+            fontSize: "1rem",
+            color: "rgba(255,255,255,0.78)",
+            marginBottom: "2.25rem",
+            lineHeight: 1.7,
+          }}
+        >
+          {locale === "fr"
+            ? `Merci ${formData.name || ""} — votre demande (${quoteId || ""}) a été transmise au studio. Taha vous répondra sous 24 heures.`
+            : `Thank you ${formData.name || ""} — your project quote (${quoteId || ""}) has been saved to the studio dashboard. Taha will reply within 24 hours.`}
+        </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <Link href="/" data-cursor className="btn-primary-glow" style={{ cursor: "none" }}>
+            ← {locale === "fr" ? "RETOUR À L'ACCUEIL" : "BACK TO HOME"}
+          </Link>
+          <a
+            href={mailtoHref}
+            data-cursor
+            className="pill-btn glass-pill text-white/85 hover:text-white"
+            style={{ padding: "0.85rem 1.5rem", textDecoration: "none", cursor: "none" }}
+          >
+            {locale === "fr" ? "ENVOYER AUSSI PAR EMAIL ↗" : "ALSO OPEN IN EMAIL ↗"}
+          </a>
+          <button
+            type="button"
+            onClick={onReset}
+            data-cursor
+            className="pill-btn glass-pill text-white/75 hover:text-white"
+            style={{ padding: "0.85rem 1.4rem", cursor: "none" }}
+          >
+            {locale === "fr" ? "NOUVEAU BRIEF" : "NEW BRIEF"}
+          </button>
+        </div>
       </div>
-      <p
-        style={{
-          fontFamily: "var(--font-space-mono), monospace",
-          fontSize: "0.7rem",
-          letterSpacing: "0.2em",
-          color: "rgba(255,255,255,0.4)",
-          marginBottom: "3rem",
-          lineHeight: 1.9,
-        }}
-      >
-        THANK YOU — WE'LL BE IN TOUCH WITHIN 24 HOURS.
-      </p>
-      <Link
-        href="/"
-        style={{
-          fontFamily: "var(--font-space-mono), monospace",
-          fontSize: "0.65rem",
-          letterSpacing: "0.25em",
-          color: "#E23829",
-          textDecoration: "none",
-          padding: "1rem 2.5rem",
-          border: "1px solid #E23829",
-          borderRadius: "9999px",
-          transition: "all 0.3s ease",
-        }}
-      >
-        ← BACK TO HOME
-      </Link>
     </div>
   );
 }
