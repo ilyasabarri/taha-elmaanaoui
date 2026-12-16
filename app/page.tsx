@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import Preloader from "@/components/Preloader";
+import HeroTitleLockup from "@/components/HeroTitleLockup";
 import CustomCursor from "@/components/CustomCursor";
 import Navigation from "@/components/Navigation";
 import About from "@/components/About";
@@ -23,34 +24,10 @@ function HeroFallback() {
         <div className="h-full bg-gradient-to-r from-[#E23829] via-[#FF5A4D] to-[#E23829] animate-pulse" />
       </div>
 
-      {/* Backdrop Layer: TAHA ELMAANAOUI */}
-      <div className="absolute inset-0 z-[2] flex flex-col items-center justify-start pt-24 sm:pt-24 md:pt-20 pointer-events-none overflow-hidden select-none">
+      {/* Backdrop Layer: EL MAANAOUI / TAHA */}
+      <div className="absolute inset-0 z-[2] flex flex-col items-center justify-start pt-20 sm:pt-20 md:pt-16 pointer-events-none overflow-hidden select-none">
         <div className="relative w-full text-center flex flex-col items-center justify-center">
-          <div className="relative w-[92vw] max-w-6xl flex justify-center px-2">
-            <img
-              src="/taha-title-logo.webp"
-              alt="TAHA"
-              fetchPriority="high"
-              decoding="async"
-              className="w-full h-auto object-contain max-h-[25vh] sm:max-h-[48vh] md:max-h-[58vh] scale-100 sm:scale-115 md:scale-120 transform origin-top"
-            />
-          </div>
-          <div
-            className="absolute z-20 font-bold"
-            style={{
-              top: "44%",
-              left: "50%",
-              transform: "translate(-50%, -50%) rotate(-3deg)",
-              fontFamily: '"Dancing Script", "Brush Script MT", cursive',
-              fontSize: "clamp(2.4rem, 10vw, 11rem)",
-              color: "#FFF0F0",
-              textShadow:
-                "0 0 12px #FF5A4D, 0 0 28px #E23829, 0 0 56px #E23829",
-              whiteSpace: "nowrap",
-            }}
-          >
-            ELmaanaoui
-          </div>
+          <HeroTitleLockup variant="hero" />
         </div>
       </div>
 

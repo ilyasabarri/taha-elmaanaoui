@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import HeroTitleLockup from "@/components/HeroTitleLockup";
 
 interface PreloaderProps {
   onComplete: () => void;
@@ -124,29 +125,7 @@ export default function Preloader({ onComplete, isReady = false }: PreloaderProp
         ref={arrowRef}
         className="relative w-[85vw] max-w-md flex flex-col items-center justify-center mb-6 select-none"
       >
-        <div className="relative w-full flex justify-center">
-          <img
-            src="/taha-title-logo.webp"
-            alt="TAHA"
-            className="w-full h-auto object-contain max-h-[110px] sm:max-h-[140px]"
-          />
-        </div>
-        <div
-          className="absolute z-20 font-bold"
-          style={{
-            top: "44%",
-            left: "50%",
-            transform: "translate(-50%, -50%) rotate(-3deg)",
-            fontFamily: '"Dancing Script", "Brush Script MT", cursive',
-            fontSize: "clamp(2.2rem, 7vw, 4.5rem)",
-            color: "#FFF0F0",
-            textShadow:
-              "0 0 10px #FF5A4D, 0 0 25px #E23829, 0 0 45px #E23829",
-            whiteSpace: "nowrap",
-          }}
-        >
-          ELmaanaoui
-        </div>
+        <HeroTitleLockup variant="preloader" />
       </div>
 
       {/* Brand subtitle */}

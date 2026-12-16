@@ -4,6 +4,7 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLang } from "@/lib/lang-context";
+import DeveloperCredit from "@/components/DeveloperCredit";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -243,16 +244,19 @@ export default function Contact() {
           className="c-reveal mt-12 pt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
           style={{ borderTop: "1px solid rgba(255,255,255,0.12)" }}
         >
-          <p
-            style={{
-              fontFamily: "var(--font-space-mono), monospace",
-              fontSize: "0.64rem",
-              letterSpacing: "0.2em",
-              color: "rgba(255,255,255,0.58)",
-            }}
-          >
-            {t.contact.tagline}
-          </p>
+          <div>
+            <p
+              style={{
+                fontFamily: "var(--font-space-mono), monospace",
+                fontSize: "0.64rem",
+                letterSpacing: "0.2em",
+                color: "rgba(255,255,255,0.58)",
+              }}
+            >
+              {t.contact.tagline}
+            </p>
+            <DeveloperCredit />
+          </div>
           <div className="flex flex-wrap items-center gap-5">
             <Link
               href="/privacy-policy"

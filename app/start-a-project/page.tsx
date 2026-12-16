@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import CustomCursor from "@/components/CustomCursor";
+import DeveloperCredit from "@/components/DeveloperCredit";
 import { useLang } from "@/lib/lang-context";
 import { submitQuoteToFirestore } from "@/lib/quotes-store";
 
@@ -870,16 +871,19 @@ export default function StartAProjectPage() {
         style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}
       >
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <p
-            style={{
-              fontFamily: "var(--font-space-mono), monospace",
-              fontSize: "0.58rem",
-              letterSpacing: "0.2em",
-              color: "rgba(255,255,255,0.58)",
-            }}
-          >
-            © 2026 TAHA EL MAANAOUI — {locale === "fr" ? "TOUS DROITS RÉSERVÉS" : "ALL RIGHTS RESERVED"}
-          </p>
+          <div className="text-center md:text-left">
+            <p
+              style={{
+                fontFamily: "var(--font-space-mono), monospace",
+                fontSize: "0.58rem",
+                letterSpacing: "0.2em",
+                color: "rgba(255,255,255,0.58)",
+              }}
+            >
+              © 2026 TAHA EL MAANAOUI — {locale === "fr" ? "TOUS DROITS RÉSERVÉS" : "ALL RIGHTS RESERVED"}
+            </p>
+            <DeveloperCredit align="center" />
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-5">
             <Link
               href="/privacy-policy"
