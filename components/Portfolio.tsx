@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLang } from "@/lib/lang-context";
@@ -293,7 +294,9 @@ export default function Portfolio() {
                 color: "rgba(255,255,255,0.5)",
               }}
             >
-              4 {locale === "fr" ? "CATÉGORIES · 20 REELS" : "CATEGORIES · 20 REELS"}
+              {locale === "fr"
+                ? "SÉLECTION · 20 SUR 500+ PROJETS"
+                : "CURATED SELECTION · 20 OF 500+ PROJECTS"}
             </span>
           </div>
 
@@ -847,6 +850,7 @@ export default function Portfolio() {
                     </span>
                   </div>
 
+                  {/* Scrubbable Timeline Bar */}
                   <div
                     onClick={handleTimelineSeek}
                     role="slider"
@@ -871,6 +875,71 @@ export default function Portfolio() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* ── Full Archive Notice Banner ── */}
+        <div
+          className="port-reveal mt-10 rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(226, 56, 41, 0.13) 0%, rgba(12, 3, 3, 0.9) 100%)",
+            border: "1px solid rgba(255, 90, 77, 0.28)",
+          }}
+        >
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 mb-1.5">
+              <span
+                className="w-1.5 h-1.5 rounded-full animate-pulse"
+                style={{ background: "#FF5A4D", boxShadow: "0 0 8px #FF5A4D" }}
+              />
+              <span
+                style={{
+                  fontFamily: "var(--font-space-mono), monospace",
+                  fontSize: "0.58rem",
+                  letterSpacing: "0.22em",
+                  color: "#FF5A4D",
+                  fontWeight: 700,
+                }}
+              >
+                {locale === "fr"
+                  ? "ARCHIVE PRIVÉE · +500 PROJETS LIVRÉS"
+                  : "PRIVATE ARCHIVE · 500+ DELIVERED PROJECTS"}
+              </span>
+            </div>
+            <p
+              style={{
+                fontFamily: "var(--font-space-grotesk), sans-serif",
+                fontSize: "0.9rem",
+                color: "rgba(255,255,255,0.8)",
+                lineHeight: 1.6,
+              }}
+            >
+              {locale === "fr"
+                ? "Ces 20 reels sont un aperçu léger de mon travail. Des dizaines d'autres montages 4K, VSL, documentaires et projets sur mesure sont disponibles sur demande."
+                : "These 20 reels are a lightweight curated preview. Dozens more 4K commercials, full-length edits, and niche case studies are available privately on request."}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link
+              href="/start-a-project"
+              data-cursor
+              className="btn-primary-glow"
+              style={{ padding: "0.78rem 1.4rem", fontSize: "0.64rem", cursor: "none" }}
+            >
+              {locale === "fr" ? "DEMANDER L'ARCHIVE" : "REQUEST FULL ARCHIVE"} <span>→</span>
+            </Link>
+            <a
+              href="https://www.instagram.com/taha_elmaanaoui/"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor
+              className="pill-btn glass-pill text-white/85 hover:text-white"
+              style={{ padding: "0.78rem 1.25rem", textDecoration: "none", cursor: "none" }}
+            >
+              INSTAGRAM ↗
+            </a>
           </div>
         </div>
       </div>
