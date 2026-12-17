@@ -289,8 +289,8 @@ export default function LegalPageLayout({
                 }}
               >
                 {locale === "fr"
-                  ? "Contactez directement Taha El Maanaoui à tahaelmaanaoui@gmail.com."
-                  : "Reach out directly at tahaelmaanaoui@gmail.com or start a new project brief."}
+                  ? "Contactez directement Taha El Maanaoui à bornforarrt7@gmail.com."
+                  : "Reach out directly at bornforarrt7@gmail.com or start a new project brief."}
               </p>
             </div>
             <Link href="/start-a-project" data-cursor className="btn-primary-glow shrink-0" style={{ cursor: "none" }}>

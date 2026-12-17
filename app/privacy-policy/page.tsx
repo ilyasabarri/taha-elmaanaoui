@@ -52,10 +52,10 @@ const SECTIONS: readonly LegalSection[] = [
     titleEn: "DATA RETENTION & YOUR RIGHTS",
     titleFr: "CONSERVATION & VOS DROITS",
     bodyEn: [
-      "We retain inquiry records only as long as necessary for active communication, project fulfillment, or legal accounting obligations. You may request access to, correction of, or deletion of your quote data and uploaded project files at any time by emailing tahaelmaanaoui@gmail.com.",
+      "We retain inquiry records only as long as necessary for active communication, project fulfillment, or legal accounting obligations. You may request access to, correction of, or deletion of your quote data and uploaded project files at any time by emailing bornforarrt7@gmail.com.",
     ],
     bodyFr: [
-      "Nous conservons les demandes uniquement le temps nécessaire à la communication, à l'exécution du projet ou aux obligations légales. Vous pouvez demander l'accès, la modification ou la suppression de vos données à tout moment via tahaelmaanaoui@gmail.com.",
+      "Nous conservons les demandes uniquement le temps nécessaire à la communication, à l'exécution du projet ou aux obligations légales. Vous pouvez demander l'accès, la modification ou la suppression de vos données à tout moment via bornforarrt7@gmail.com.",
     ],
   },
 ];

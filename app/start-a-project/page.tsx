@@ -845,7 +845,7 @@ export default function StartAProjectPage() {
                     {locale === "fr" ? "EMAIL DIRECT" : "DIRECT EMAIL"}
                   </div>
                   <a
-                    href="mailto:tahaelmaanaoui@gmail.com"
+                    href="mailto:bornforarrt7@gmail.com"
                     data-cursor
                     className="hover:text-[#FF5A4D] transition-colors"
                     style={{
@@ -855,7 +855,7 @@ export default function StartAProjectPage() {
                       textDecoration: "none",
                     }}
                   >
-                    tahaelmaanaoui@gmail.com
+                    bornforarrt7@gmail.com
                   </a>
                 </div>
                 <span className="text-[#FF5A4D] text-lg">↗</span>
@@ -1156,7 +1156,7 @@ function SuccessState({
   quoteId: string | null;
   onReset: () => void;
 }) {
-  const mailtoHref = `mailto:tahaelmaanaoui@gmail.com?subject=${encodeURIComponent(
+  const mailtoHref = `mailto:bornforarrt7@gmail.com?subject=${encodeURIComponent(
     `Project Quote ${quoteId ? `[${quoteId}] ` : ""}— ${formData.name}`
   )}&body=${encodeURIComponent(
     `Reference: ${quoteId || "N/A"}\nName: ${formData.name}\nServices: ${
