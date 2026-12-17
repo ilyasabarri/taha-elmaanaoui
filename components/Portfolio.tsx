@@ -10,15 +10,23 @@ gsap.registerPlugin(ScrollTrigger);
 interface PortfolioProject {
   number: string;
   title: string;
-  client?: string;
+  client: string;
   category: string;
   description: string;
   year: string;
-  duration?: string;
-  tags?: readonly string[];
-  src?: string;
-  poster?: string;
-  isVideo?: boolean;
+  duration: string;
+  tags: readonly string[];
+  src: string;
+  poster: string;
+}
+
+interface PortfolioCategory {
+  id: string;
+  label: string;
+  headline: string;
+  summary: string;
+  deliverables: readonly string[];
+  projects: readonly PortfolioProject[];
 }
 
 function formatTime(seconds: number): string {
@@ -30,6 +38,7 @@ function formatTime(seconds: number): string {
 
 export default function Portfolio() {
   const { t, locale } = useLang();
+  const [activeCatIdx, setActiveCatIdx] = useState(0);
   const [current, setCurrent] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -47,9 +56,45 @@ export default function Portfolio() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const isInViewRef = useRef(false);
 
-  const projects = t.portfolio.projects as readonly PortfolioProject[];
+  const categories = t.portfolio.categories as readonly PortfolioCategory[];
+  const activeCategory = categories[activeCatIdx] ?? categories[0];
+  const projects = activeCategory.projects;
   const total = projects.length;
-  const project = projects[current];
+  const project = projects[current] ?? projects[0];
+
+  const switchCategory = useCallback(
+    (catIdx: number) => {
+      if (isAnimating || catIdx === activeCatIdx) return;
+      setIsAnimating(true);
+      setIsPaused(false);
+      setVideoReady(false);
+      setProgress(0);
+      setCurrentTime(0);
+
+      gsap.to([stageRef.current, infoRef.current], {
+        opacity: 0,
+        y: 12,
+        duration: 0.24,
+        ease: "power2.in",
+        onComplete: () => {
+          setActiveCatIdx(catIdx);
+          setCurrent(0);
+          gsap.fromTo(
+            [stageRef.current, infoRef.current],
+            { opacity: 0, y: -12 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.42,
+              ease: "power3.out",
+              onComplete: () => setIsAnimating(false),
+            }
+          );
+        },
+      });
+    },
+    [activeCatIdx, isAnimating]
+  );
 
   const goTo = useCallback(
     (index: number) => {
@@ -64,18 +109,18 @@ export default function Portfolio() {
 
       gsap.to([stageRef.current, infoRef.current], {
         opacity: 0,
-        y: 12,
-        duration: 0.28,
+        y: 10,
+        duration: 0.22,
         ease: "power2.in",
         onComplete: () => {
           setCurrent(next);
           gsap.fromTo(
             [stageRef.current, infoRef.current],
-            { opacity: 0, y: -12 },
+            { opacity: 0, y: -10 },
             {
               opacity: 1,
               y: 0,
-              duration: 0.45,
+              duration: 0.4,
               ease: "power3.out",
               onComplete: () => setIsAnimating(false),
             }
@@ -86,7 +131,7 @@ export default function Portfolio() {
     [current, isAnimating, total]
   );
 
-  // Keyboard navigation (disabled when modal handles Escape/arrows separately)
+  // Keyboard navigation
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (modalOpen && e.key === "Escape") {
@@ -100,7 +145,7 @@ export default function Portfolio() {
     return () => window.removeEventListener("keydown", handler);
   }, [current, goTo, modalOpen]);
 
-  // Warm up video preload when user scrolls within 700px of #work
+  // Warm up video preload only when visitor scrolls within 550px of #work
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -111,13 +156,13 @@ export default function Portfolio() {
           preloaderObserver.disconnect();
         }
       },
-      { rootMargin: "700px 0px" }
+      { rootMargin: "550px 0px" }
     );
     preloaderObserver.observe(el);
     return () => preloaderObserver.disconnect();
   }, []);
 
-  // Pause stage video when section is offscreen or when fullscreen modal is open
+  // Pause stage video when section is offscreen or modal is open
   useEffect(() => {
     const el = sectionRef.current;
     const video = videoRef.current;
@@ -147,7 +192,7 @@ export default function Portfolio() {
     }
 
     return () => observer.disconnect();
-  }, [current, isPaused, modalOpen]);
+  }, [activeCatIdx, current, isPaused, modalOpen]);
 
   // GSAP reveal on scroll
   useEffect(() => {
@@ -203,21 +248,19 @@ export default function Portfolio() {
       style={{ background: "#030101" }}
     >
       {/* ── Ambient Cinema Backdrop ── */}
-      {project.poster && (
-        <div
-          className="absolute inset-0 pointer-events-none select-none transition-opacity duration-700"
-          style={{ opacity: 0.16 }}
-        >
-          <Image
-            src={project.poster}
-            alt=""
-            fill
-            loading="eager"
-            sizes="100vw"
-            style={{ objectFit: "cover", objectPosition: "center", transform: "scale(1.08)" }}
-          />
-        </div>
-      )}
+      <div
+        className="absolute inset-0 pointer-events-none select-none transition-opacity duration-700"
+        style={{ opacity: 0.16 }}
+      >
+        <Image
+          src={project.poster}
+          alt=""
+          fill
+          loading={isNearViewport ? "eager" : "lazy"}
+          sizes="100vw"
+          style={{ objectFit: "cover", objectPosition: "center", transform: "scale(1.08)" }}
+        />
+      </div>
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
@@ -235,8 +278,8 @@ export default function Portfolio() {
       />
 
       <div className="max-w-7xl mx-auto relative z-10">
-        {/* ── Top Bar: Label + Counter + Carousel Controls ── */}
-        <div className="port-reveal flex flex-wrap items-center justify-between gap-4 mb-10 md:mb-12">
+        {/* ── Top Bar: Label + Prev/Next Controls ── */}
+        <div className="port-reveal flex flex-wrap items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
             <div className="section-label glass-pill px-4 py-2 rounded-full" style={{ color: "#FF5A4D" }}>
               {t.portfolio.label}
@@ -247,15 +290,16 @@ export default function Portfolio() {
                 fontFamily: "var(--font-space-mono), monospace",
                 fontSize: "0.62rem",
                 letterSpacing: "0.24em",
-                color: "rgba(255,255,255,0.48)",
+                color: "rgba(255,255,255,0.5)",
               }}
             >
-              9:16 REELS · SOUND ON READY
+              4 {locale === "fr" ? "CATÉGORIES · 20 REELS" : "CATEGORIES · 20 REELS"}
             </span>
           </div>
 
           <div className="glass-pill flex items-center gap-2.5 px-2.5 py-1.5 rounded-full">
             <button
+              type="button"
               onClick={() => goTo(current - 1)}
               data-cursor
               disabled={isAnimating}
@@ -286,6 +330,7 @@ export default function Portfolio() {
               {String(current + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
             </span>
             <button
+              type="button"
               onClick={() => goTo(current + 1)}
               data-cursor
               disabled={isAnimating}
@@ -307,33 +352,117 @@ export default function Portfolio() {
           </div>
         </div>
 
+        {/* ── 4-Category Switcher Bar ── */}
+        <div className="port-reveal flex flex-wrap items-center gap-2.5 mb-8">
+          {categories.map((cat, idx) => {
+            const isActive = idx === activeCatIdx;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => switchCategory(idx)}
+                data-cursor
+                className={`pill-btn ${isActive ? "is-active" : "text-white/75 hover:text-white"}`}
+                style={{
+                  cursor: "none",
+                  padding: "0.65rem 1.3rem",
+                  background: isActive
+                    ? "linear-gradient(135deg, rgba(226, 56, 41, 0.38) 0%, rgba(255, 90, 77, 0.2) 100%)"
+                    : "rgba(10, 2, 2, 0.65)",
+                  boxShadow: isActive ? "0 0 24px rgba(226, 56, 41, 0.38)" : "none",
+                }}
+              >
+                <span>{cat.label}</span>
+                <span
+                  style={{
+                    fontSize: "0.58rem",
+                    color: isActive ? "#FF5A4D" : "rgba(255,255,255,0.45)",
+                  }}
+                >
+                  {String(cat.projects.length).padStart(2, "0")}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         {/* ── Main Cinema Split Stage ── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column: Editorial Info + Controls + Reel Deck */}
+          {/* Left Column: Category Info + Active Project Info + 3-Reel Deck */}
           <div className="lg:col-span-7 flex flex-col justify-between order-2 lg:order-1">
             <div ref={infoRef}>
-              {/* Client & Metadata Pill Row */}
-              <div className="flex flex-wrap items-center gap-2.5 mb-4">
-                {project.client && (
+              {/* Category Specialization Card */}
+              <div
+                className="rounded-2xl p-4 sm:p-5 mb-7"
+                style={{
+                  background:
+                    "linear-gradient(145deg, rgba(226, 56, 41, 0.14) 0%, rgba(12, 3, 3, 0.85) 100%)",
+                  border: "1px solid rgba(255, 90, 77, 0.3)",
+                }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <span
-                    className="px-3 py-1 rounded-full"
                     style={{
                       fontFamily: "var(--font-space-mono), monospace",
-                      fontSize: "0.64rem",
-                      letterSpacing: "0.18em",
-                      color: "#ffffff",
-                      background: "rgba(226, 56, 41, 0.24)",
-                      border: "1px solid rgba(255, 90, 77, 0.55)",
+                      fontSize: "0.62rem",
+                      letterSpacing: "0.22em",
+                      color: "#FF5A4D",
+                      fontWeight: 700,
                     }}
                   >
-                    {project.client}
+                    {activeCategory.label} · {activeCategory.headline}
                   </span>
-                )}
+                </div>
+                <p
+                  style={{
+                    fontFamily: "var(--font-space-grotesk), sans-serif",
+                    fontSize: "0.9rem",
+                    color: "rgba(255,255,255,0.8)",
+                    lineHeight: 1.55,
+                  }}
+                >
+                  {activeCategory.summary}
+                </p>
+                <div className="flex flex-wrap gap-2 mt-3">
+                  {activeCategory.deliverables.map((item) => (
+                    <span
+                      key={item}
+                      className="px-2.5 py-0.5 rounded-full"
+                      style={{
+                        fontFamily: "var(--font-space-mono), monospace",
+                        fontSize: "0.54rem",
+                        letterSpacing: "0.14em",
+                        color: "rgba(255,255,255,0.82)",
+                        background: "rgba(0,0,0,0.4)",
+                        border: "1px solid rgba(255,255,255,0.14)",
+                      }}
+                    >
+                      {item.toUpperCase()}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Active Project Client & Metadata */}
+              <div className="flex flex-wrap items-center gap-2.5 mb-3.5">
+                <span
+                  className="px-3 py-1 rounded-full"
+                  style={{
+                    fontFamily: "var(--font-space-mono), monospace",
+                    fontSize: "0.62rem",
+                    letterSpacing: "0.18em",
+                    color: "#ffffff",
+                    background: "rgba(226, 56, 41, 0.24)",
+                    border: "1px solid rgba(255, 90, 77, 0.55)",
+                  }}
+                >
+                  {project.client}
+                </span>
                 <span
                   style={{
                     fontFamily: "var(--font-space-mono), monospace",
-                    fontSize: "0.66rem",
-                    letterSpacing: "0.22em",
+                    fontSize: "0.64rem",
+                    letterSpacing: "0.2em",
                     color: "#FF5A4D",
                   }}
                 >
@@ -345,7 +474,7 @@ export default function Portfolio() {
               <h2
                 style={{
                   fontFamily: '"Bebas Neue", sans-serif',
-                  fontSize: "clamp(3rem, 6.4vw, 6.2rem)",
+                  fontSize: "clamp(2.8rem, 5.8vw, 5.4rem)",
                   color: "#ffffff",
                   lineHeight: 0.9,
                   letterSpacing: "0.02em",
@@ -355,13 +484,13 @@ export default function Portfolio() {
                 {project.title}
               </h2>
 
-              {/* Description */}
+              {/* Project Description */}
               <p
                 style={{
                   fontFamily: "var(--font-space-grotesk), sans-serif",
-                  fontSize: "clamp(0.95rem, 1.25vw, 1.08rem)",
+                  fontSize: "clamp(0.94rem, 1.2vw, 1.05rem)",
                   color: "rgba(255,255,255,0.82)",
-                  marginTop: "1rem",
+                  marginTop: "0.85rem",
                   maxWidth: "560px",
                   lineHeight: 1.65,
                 }}
@@ -370,30 +499,29 @@ export default function Portfolio() {
               </p>
 
               {/* Craft Tags */}
-              {project.tags && project.tags.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 mt-5">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-3 py-1 rounded-md"
-                      style={{
-                        fontFamily: "var(--font-space-mono), monospace",
-                        fontSize: "0.6rem",
-                        letterSpacing: "0.18em",
-                        color: "rgba(255,255,255,0.78)",
-                        background: "rgba(255,255,255,0.05)",
-                        border: "1px solid rgba(255,255,255,0.12)",
-                      }}
-                    >
-                      {tag.toUpperCase()}
-                    </span>
-                  ))}
-                </div>
-              )}
+              <div className="flex flex-wrap items-center gap-2 mt-4">
+                {project.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-3 py-1 rounded-md"
+                    style={{
+                      fontFamily: "var(--font-space-mono), monospace",
+                      fontSize: "0.58rem",
+                      letterSpacing: "0.18em",
+                      color: "rgba(255,255,255,0.78)",
+                      background: "rgba(255,255,255,0.05)",
+                      border: "1px solid rgba(255,255,255,0.12)",
+                    }}
+                  >
+                    {tag.toUpperCase()}
+                  </span>
+                ))}
+              </div>
 
               {/* Primary Actions */}
-              <div className="flex flex-wrap items-center gap-3.5 mt-7">
+              <div className="flex flex-wrap items-center gap-3.5 mt-6">
                 <button
+                  type="button"
                   onClick={() => setModalOpen(true)}
                   data-cursor
                   className="btn-primary-glow"
@@ -404,6 +532,7 @@ export default function Portfolio() {
                 </button>
 
                 <button
+                  type="button"
                   onClick={toggleMute}
                   data-cursor
                   className="pill-btn glass-pill text-white/90 hover:text-white"
@@ -423,27 +552,31 @@ export default function Portfolio() {
               </div>
             </div>
 
-            {/* ── 6-Reel Vertical Selector Deck ── */}
-            <div className="port-reveal mt-10 pt-7" style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}>
+            {/* ── 3-Reel Selector Deck for Active Category ── */}
+            <div className="port-reveal mt-8 pt-6" style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}>
               <div
                 className="mb-3 flex items-center justify-between"
                 style={{
                   fontFamily: "var(--font-space-mono), monospace",
-                  fontSize: "0.6rem",
-                  letterSpacing: "0.24em",
-                  color: "rgba(255,255,255,0.5)",
+                  fontSize: "0.58rem",
+                  letterSpacing: "0.22em",
+                  color: "rgba(255,255,255,0.52)",
                 }}
               >
-                <span>{locale === "fr" ? "SÉLECTIONNER UN REEL" : "SELECT REEL"}</span>
+                <span>
+                  {activeCategory.label} ·{" "}
+                  {locale === "fr" ? "SÉLECTIONNER UN REEL" : "SELECT REEL"}
+                </span>
                 <span>{project.duration || formatTime(duration)}</span>
               </div>
 
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5 max-w-2xl">
                 {projects.map((proj, i) => {
                   const isActive = i === current;
                   return (
                     <button
-                      key={proj.number}
+                      key={proj.src}
+                      type="button"
                       onClick={() => goTo(i)}
                       data-cursor
                       className={`portfolio-thumb group text-left ${isActive ? "is-active" : ""}`}
@@ -453,21 +586,19 @@ export default function Portfolio() {
                         background: "#0d0404",
                       }}
                     >
-                      {proj.poster && (
-                        <Image
-                          src={proj.poster}
-                          alt={proj.title}
-                          fill
-                          loading="eager"
-                          decoding="async"
-                          sizes="(max-width: 640px) 30vw, 12vw"
-                          className="transition-transform duration-500 group-hover:scale-105"
-                          style={{
-                            objectFit: "cover",
-                            filter: isActive ? "none" : "grayscale(55%) brightness(0.55)",
-                          }}
-                        />
-                      )}
+                      <Image
+                        src={proj.poster}
+                        alt={proj.title}
+                        fill
+                        loading={isNearViewport ? "eager" : "lazy"}
+                        decoding="async"
+                        sizes="(max-width: 640px) 30vw, 140px"
+                        className="transition-transform duration-500 group-hover:scale-105"
+                        style={{
+                          objectFit: "cover",
+                          filter: isActive ? "none" : "grayscale(55%) brightness(0.58)",
+                        }}
+                      />
                       <div
                         style={{
                           position: "absolute",
@@ -480,12 +611,12 @@ export default function Portfolio() {
                       <div
                         style={{
                           position: "absolute",
-                          top: "0.45rem",
-                          left: "0.5rem",
+                          top: "0.5rem",
+                          left: "0.55rem",
                           fontFamily: "var(--font-space-mono), monospace",
-                          fontSize: "0.55rem",
+                          fontSize: "0.56rem",
                           letterSpacing: "0.14em",
-                          color: isActive ? "#FF5A4D" : "rgba(255,255,255,0.65)",
+                          color: isActive ? "#FF5A4D" : "rgba(255,255,255,0.68)",
                           fontWeight: 700,
                         }}
                       >
@@ -496,8 +627,8 @@ export default function Portfolio() {
                           className="w-1.5 h-1.5 rounded-full animate-pulse"
                           style={{
                             position: "absolute",
-                            top: "0.55rem",
-                            right: "0.5rem",
+                            top: "0.6rem",
+                            right: "0.55rem",
                             background: "#FF5A4D",
                             boxShadow: "0 0 8px #FF5A4D",
                           }}
@@ -506,14 +637,14 @@ export default function Portfolio() {
                       <div
                         style={{
                           position: "absolute",
-                          bottom: "0.45rem",
-                          left: "0.5rem",
-                          right: "0.45rem",
+                          bottom: "0.5rem",
+                          left: "0.55rem",
+                          right: "0.55rem",
                           fontFamily: "var(--font-space-mono), monospace",
-                          fontSize: "0.5rem",
+                          fontSize: "0.54rem",
                           fontWeight: isActive ? 700 : 500,
                           letterSpacing: "0.08em",
-                          color: isActive ? "#ffffff" : "rgba(255,255,255,0.75)",
+                          color: isActive ? "#ffffff" : "rgba(255,255,255,0.78)",
                           lineHeight: 1.25,
                           display: "-webkit-box",
                           WebkitLineClamp: 2,
@@ -521,7 +652,7 @@ export default function Portfolio() {
                           overflow: "hidden",
                         }}
                       >
-                        {proj.client || proj.title}
+                        {proj.title}
                       </div>
                     </button>
                   );
@@ -542,28 +673,26 @@ export default function Portfolio() {
                 border: "1px solid rgba(255, 90, 77, 0.38)",
               }}
             >
-              {/* Inner 9:16 Video Viewport */}
               <div
                 className="relative w-full overflow-hidden rounded-[18px] bg-black"
                 style={{ aspectRatio: "9/16" }}
               >
-                {/* Instant crisp poster shown immediately until video buffers */}
-                {project.poster && (
-                  <Image
-                    src={project.poster}
-                    alt={project.title}
-                    fill
-                    loading="eager"
-                    sizes="(max-width: 640px) 320px, 355px"
-                    style={{ objectFit: "cover" }}
-                  />
-                )}
+                {/* Instant crisp poster shown immediately while video buffers */}
+                <Image
+                  src={project.poster}
+                  alt={project.title}
+                  fill
+                  loading={isNearViewport ? "eager" : "lazy"}
+                  sizes="(max-width: 640px) 320px, 355px"
+                  style={{ objectFit: "cover" }}
+                />
+
                 <video
                   key={project.src}
                   ref={videoRef}
                   src={project.src}
                   poster={project.poster}
-                  preload={isNearViewport ? "auto" : "metadata"}
+                  preload={isNearViewport ? "auto" : "none"}
                   autoPlay
                   loop
                   muted={isMuted}
@@ -591,15 +720,15 @@ export default function Portfolio() {
                   }}
                 />
 
-                {/* Subtle Top & Bottom Gradient Scrims */}
+                {/* Top & Bottom Scrims */}
                 <div
-                  className="absolute inset-x-0 top-0 h-20 pointer-events-none"
+                  className="absolute inset-x-0 top-0 h-20 pointer-events-none z-[2]"
                   style={{
                     background: "linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, transparent 100%)",
                   }}
                 />
                 <div
-                  className="absolute inset-x-0 bottom-0 h-28 pointer-events-none"
+                  className="absolute inset-x-0 bottom-0 h-28 pointer-events-none z-[2]"
                   style={{
                     background: "linear-gradient(to top, rgba(0,0,0,0.88) 0%, transparent 100%)",
                   }}
@@ -613,8 +742,8 @@ export default function Portfolio() {
                       background: "rgba(0,0,0,0.65)",
                       border: "1px solid rgba(255,255,255,0.16)",
                       fontFamily: "var(--font-space-mono), monospace",
-                      fontSize: "0.55rem",
-                      letterSpacing: "0.18em",
+                      fontSize: "0.54rem",
+                      letterSpacing: "0.16em",
                       color: "#ffffff",
                     }}
                   >
@@ -625,11 +754,12 @@ export default function Portfolio() {
                         boxShadow: isPaused ? "none" : "0 0 8px #FF5A4D",
                       }}
                     />
-                    REEL {project.number}
+                    {activeCategory.label} · {project.number}
                   </div>
 
                   <div className="flex items-center gap-1.5 pointer-events-auto">
                     <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleMute();
@@ -647,6 +777,7 @@ export default function Portfolio() {
                       {isMuted ? "🔇" : "🔊"}
                     </button>
                     <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         setModalOpen(true);
@@ -669,6 +800,7 @@ export default function Portfolio() {
                 {/* Center Paused Indicator */}
                 {isPaused && (
                   <button
+                    type="button"
                     onClick={togglePlay}
                     aria-label="Play video"
                     className="absolute inset-0 m-auto w-14 h-14 rounded-full flex items-center justify-center text-white text-lg z-10"
@@ -686,6 +818,7 @@ export default function Portfolio() {
                 <div className="absolute bottom-3 left-3 right-3 z-10">
                   <div className="flex items-center justify-between mb-1.5">
                     <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         togglePlay();
@@ -714,7 +847,6 @@ export default function Portfolio() {
                     </span>
                   </div>
 
-                  {/* Scrubbable Timeline Bar */}
                   <div
                     onClick={handleTimelineSeek}
                     role="slider"
@@ -758,8 +890,8 @@ export default function Portfolio() {
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close Button */}
             <button
+              type="button"
               onClick={() => setModalOpen(false)}
               aria-label="Close cinema view"
               className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:border-[#FF5A4D] transition-colors"
@@ -772,7 +904,6 @@ export default function Portfolio() {
               ✕
             </button>
 
-            {/* Unmuted Fullscreen 9:16 Video */}
             <div
               className="w-full max-w-[330px] shrink-0 overflow-hidden rounded-xl bg-black"
               style={{
@@ -792,7 +923,6 @@ export default function Portfolio() {
               />
             </div>
 
-            {/* Modal Info */}
             <div className="flex-1 flex flex-col justify-center">
               <div
                 style={{
@@ -803,7 +933,7 @@ export default function Portfolio() {
                   marginBottom: "0.6rem",
                 }}
               >
-                {project.number} / {String(total).padStart(2, "0")} · {project.category}
+                {activeCategory.label} · {project.number} / {String(total).padStart(2, "0")}
               </div>
               <h3
                 style={{
@@ -829,6 +959,7 @@ export default function Portfolio() {
 
               <div className="flex items-center gap-3 mt-7">
                 <button
+                  type="button"
                   onClick={() => goTo(current - 1)}
                   className="pill-btn text-white/90 hover:text-white"
                   style={{ cursor: "pointer" }}
@@ -836,6 +967,7 @@ export default function Portfolio() {
                   ← {locale === "fr" ? "PRÉCÉDENT" : "PREV REEL"}
                 </button>
                 <button
+                  type="button"
                   onClick={() => goTo(current + 1)}
                   className="pill-btn text-white/90 hover:text-white"
                   style={{ cursor: "pointer" }}
