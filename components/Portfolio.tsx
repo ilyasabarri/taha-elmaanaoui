@@ -928,7 +928,7 @@ export default function Portfolio() {
               className="btn-primary-glow"
               style={{ padding: "0.78rem 1.4rem", fontSize: "0.64rem", cursor: "none" }}
             >
-              {locale === "fr" ? "DEMANDER L'ARCHIVE" : "REQUEST FULL ARCHIVE"} <span>→</span>
+              {t.contact.cta} <span>→</span>
             </Link>
             <a
               href="https://www.instagram.com/taha_elmaanaoui/"
