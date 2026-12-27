@@ -88,6 +88,7 @@ export default function WorkflowStrip() {
           duration: 0.7,
           stagger: 0.09,
           ease: "power3.out",
+          clearProps: "transform",
           scrollTrigger: {
             trigger: sectionRef.current,
             start: "top 86%",
@@ -99,6 +100,13 @@ export default function WorkflowStrip() {
 
     return () => ctx.revert();
   }, []);
+
+  // Spotlight cursor tracking via CSS vars matching Services cards
+  const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  };
 
   return (
     <section
@@ -152,60 +160,84 @@ export default function WorkflowStrip() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
           {copy.steps.map((step) => (
             <div
               key={step.num}
-              className="wf-card rounded-xl p-5 flex flex-col justify-between transition-colors duration-300"
-              style={{
-                background:
-                  "linear-gradient(155deg, rgba(255, 90, 77, 0.06) 0%, rgba(12, 3, 3, 0.9) 100%)",
-                border: "1px solid rgba(255, 255, 255, 0.08)",
-              }}
+              onMouseMove={handleCardMove}
+              data-cursor
+              className="wf-card service-item group p-6 flex flex-col justify-between gap-4"
             >
-              <div>
-                <div className="flex items-center justify-between mb-4">
+              {/* Animated diagonal sheen */}
+              <div className="service-sheen" />
+
+              {/* Viewfinder corner reticles on hover */}
+              <span
+                className="editor-bracket-corner top-2.5 right-2.5 border-t border-r border-[#FF5A4D]/80"
+                aria-hidden="true"
+              />
+              <span
+                className="editor-bracket-corner bottom-2.5 left-2.5 border-b border-l border-[#FF5A4D]/80"
+                aria-hidden="true"
+              />
+
+              <div className="relative z-10">
+                <div className="flex items-center justify-between mb-5">
                   <span
+                    className="px-2.5 py-0.5 rounded-full transition-colors duration-300 group-hover:border-[#FF5A4D]/70 group-hover:text-white"
                     style={{
                       fontFamily: "var(--font-space-mono), monospace",
-                      fontSize: "0.68rem",
-                      letterSpacing: "0.24em",
+                      fontSize: "0.62rem",
+                      letterSpacing: "0.18em",
                       color: "#FF5A4D",
-                      fontWeight: 700,
+                      background: "rgba(226, 56, 41, 0.14)",
+                      border: "1px solid rgba(255, 90, 77, 0.35)",
                     }}
                   >
                     {step.num}
                   </span>
-                  <span
-                    className="h-px flex-1 ml-3"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, rgba(255,90,77,0.45), transparent)",
-                    }}
-                  />
+
+                  {/* Animated Timeline / Equalizer Visualizer */}
+                  <div className="flex items-end gap-[3px] h-4" aria-hidden="true">
+                    <span className="service-eq-bar h-2.5" style={{ animationDelay: "0s" }} />
+                    <span className="service-eq-bar h-4" style={{ animationDelay: "0.18s" }} />
+                    <span className="service-eq-bar h-3" style={{ animationDelay: "0.35s" }} />
+                    <span className="service-eq-bar h-3.5" style={{ animationDelay: "0.12s" }} />
+                  </div>
                 </div>
+
                 <h4
-                  className="mb-2"
+                  className="mb-2 transition-transform duration-300 group-hover:translate-x-1"
                   style={{
                     fontFamily: '"Bebas Neue", sans-serif',
-                    fontSize: "1.45rem",
+                    fontSize: "1.6rem",
                     letterSpacing: "0.04em",
                     color: "white",
+                    lineHeight: 1.04,
                   }}
                 >
                   {step.title}
                 </h4>
                 <p
+                  className="group-hover:text-white/90 transition-colors duration-300"
                   style={{
                     fontFamily: "var(--font-space-grotesk), sans-serif",
-                    fontSize: "0.84rem",
-                    lineHeight: 1.55,
-                    color: "rgba(255, 255, 255, 0.72)",
+                    fontSize: "0.86rem",
+                    lineHeight: 1.6,
+                    color: "rgba(255, 255, 255, 0.74)",
                   }}
                 >
                   {step.desc}
                 </p>
               </div>
+
+              {/* Bottom expanding crimson bar */}
+              <div
+                className="absolute bottom-0 left-0 right-0 h-[2px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-out z-20"
+                style={{
+                  background: "linear-gradient(90deg, #E23829 0%, #FF5A4D 100%)",
+                }}
+              />
             </div>
           ))}
         </div>
