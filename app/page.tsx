@@ -7,6 +7,8 @@ import CustomCursor from "@/components/CustomCursor";
 import Navigation from "@/components/Navigation";
 import About from "@/components/About";
 import Services from "@/components/Services";
+import WorkflowStrip from "@/components/WorkflowStrip";
+import ScrollProgress from "@/components/ScrollProgress";
 import Portfolio from "@/components/Portfolio";
 import Team from "@/components/Team";
 import Testimonials from "@/components/Testimonials";
@@ -33,7 +35,7 @@ function HeroFallback() {
 
       {/* Center Layer: Hero Person Cutout */}
       <div className="absolute inset-0 z-[3] flex items-end justify-center pointer-events-none overflow-hidden">
-        <div className="relative w-full max-w-4xl h-[68vh] sm:h-[88vh] md:h-[95vh] flex items-end justify-center">
+        <div className="relative w-full max-w-4xl h-[60vh] sm:h-[86vh] md:h-[95vh] flex items-end justify-center">
           <picture className="h-full w-auto max-w-full flex items-end justify-center">
             <source media="(min-width: 768px)" srcSet="/taha-hero.webp" />
             <img
@@ -140,6 +142,7 @@ export default function Home() {
       >
         {/* Navigation */}
         <Navigation />
+        <ScrollProgress />
 
         {/* Hero — 3D scene */}
         <HeroScene onReady={() => setThreeReady(true)} />
@@ -155,6 +158,9 @@ export default function Home() {
 
         {/* Services — blue gradient section */}
         <Services />
+
+        {/* Production Pipeline — 4-step workflow strip */}
+        <WorkflowStrip />
 
         {/* Portfolio — fullscreen + grid */}
         <Portfolio />

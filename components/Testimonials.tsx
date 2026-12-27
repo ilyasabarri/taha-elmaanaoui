@@ -72,11 +72,11 @@ export default function Testimonials() {
                 fontFamily: '"Bebas Neue", sans-serif',
                 fontSize: "clamp(1.1rem, 2.5vw, 1.65rem)",
                 letterSpacing: "0.3em",
-                color: "rgba(255,255,255,0.38)",
+                color: "rgba(255,255,255,0.58)",
                 whiteSpace: "nowrap",
-                transition: "color 0.3s ease",
+                transition: "color 0.3s ease, text-shadow 0.3s ease",
               }}
-              className="hover:text-white"
+              className="hover:!text-white hover:[text-shadow:0_0_20px_rgba(255,90,77,0.45)]"
               data-cursor
             >
               {client}

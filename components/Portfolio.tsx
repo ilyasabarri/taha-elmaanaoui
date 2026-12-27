@@ -667,13 +667,16 @@ export default function Portfolio() {
           {/* Right Column: Floating 9:16 Cinema Monitor Frame */}
           <div ref={stageRef} className="lg:col-span-5 flex justify-center order-1 lg:order-2">
             <div
-              className="relative w-full max-w-[320px] sm:max-w-[355px] rounded-[26px] p-2.5"
+              className="relative w-full max-w-[320px] sm:max-w-[355px] rounded-[26px] p-2.5 transition-[box-shadow,border-color] duration-300"
               style={{
                 background:
                   "linear-gradient(155deg, rgba(255, 90, 77, 0.28) 0%, rgba(20, 4, 4, 0.95) 45%, rgba(226, 56, 41, 0.22) 100%)",
-                boxShadow:
-                  "0 30px 80px rgba(0, 0, 0, 0.85), 0 0 60px rgba(226, 56, 41, 0.24)",
-                border: "1px solid rgba(255, 90, 77, 0.38)",
+                boxShadow: isPaused
+                  ? "0 30px 80px rgba(0, 0, 0, 0.85), 0 0 50px rgba(226, 56, 41, 0.18)"
+                  : "0 30px 85px rgba(0, 0, 0, 0.9), 0 0 78px rgba(255, 90, 77, 0.38)",
+                border: isPaused
+                  ? "1px solid rgba(255, 90, 77, 0.34)"
+                  : "1px solid rgba(255, 90, 77, 0.68)",
               }}
             >
               <div
@@ -836,7 +839,7 @@ export default function Portfolio() {
                         cursor: "pointer",
                       }}
                     >
-                      {isPaused ? "▶ PLAY" : "❚❚ PAUSE"}
+                      {isPaused ? (locale === "fr" ? "▶ LIRE" : "▶ PLAY") : "❚❚ PAUSE"}
                     </button>
                     <span
                       style={{

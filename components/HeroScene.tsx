@@ -279,7 +279,7 @@ function SoftwareCube3D({
               metalness={0.15}
               roughness={0.55}
               emissive={theme.tileEmissive}
-              emissiveIntensity={hovered ? 0.55 : 0.28}
+              emissiveIntensity={hovered ? 0.45 : 0.18}
             />
           ) : (
             <meshPhysicalMaterial
@@ -290,7 +290,7 @@ function SoftwareCube3D({
               clearcoatRoughness={0.04}
               reflectivity={1.0}
               emissive={theme.tileEmissive}
-              emissiveIntensity={hovered ? 0.55 : 0.28}
+              emissiveIntensity={hovered ? 0.45 : 0.18}
             />
           )}
         </mesh>
@@ -304,7 +304,7 @@ function SoftwareCube3D({
 
         <mesh position={[0, 0, -0.05]}>
           <torusGeometry args={[1.05, 0.018, 8, 40]} />
-          <meshBasicMaterial color={theme.borderColor} transparent opacity={hovered ? 0.85 : 0.4} />
+          <meshBasicMaterial color={theme.borderColor} transparent opacity={hovered ? 0.65 : 0.22} />
         </mesh>
       </group>
     </Float>
@@ -444,7 +444,7 @@ interface HeroSceneProps {
 
 /* ─── Hero Section Component ────────────────────────────────── */
 export default function HeroScene({ onReady }: HeroSceneProps = {}) {
-  const { t } = useLang();
+  const { t, locale } = useLang();
   const sectionRef = useRef<HTMLElement>(null);
   const [isInView, setIsInView] = useState(true);
   const [isMobileView] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
@@ -498,6 +498,7 @@ export default function HeroScene({ onReady }: HeroSceneProps = {}) {
             toneMappingExposure: 1.6,
           }}
         >
+          <fog attach="fog" args={["#080101", 8.5, 16]} />
           <ambientLight intensity={0.7} color="#ffc0c0" />
           <directionalLight position={[4, 8, 6]} intensity={3.5} color="#ffffff" />
           <directionalLight position={[-4, 3, -2]} intensity={1.8} color="#ff8877" />
@@ -526,7 +527,7 @@ export default function HeroScene({ onReady }: HeroSceneProps = {}) {
 
       {/* ── Center Layer 2: 3D Hero Person Cutout ── */}
       <div className="absolute inset-0 z-[3] flex items-end justify-center pointer-events-none overflow-hidden">
-        <div className="relative w-full max-w-4xl h-[68vh] sm:h-[88vh] md:h-[95vh] flex items-end justify-center">
+        <div className="relative w-full max-w-4xl h-[60vh] sm:h-[86vh] md:h-[95vh] flex items-end justify-center">
           <picture className="h-full w-auto max-w-full flex items-end justify-center">
             <source media="(min-width: 768px)" srcSet="/taha-hero.webp" />
             <img
@@ -571,7 +572,7 @@ export default function HeroScene({ onReady }: HeroSceneProps = {}) {
             className="w-1.5 h-1.5 rounded-full animate-pulse"
             style={{ background: "#FF5A4D", boxShadow: "0 0 8px #FF5A4D" }}
           />
-          VIDEO EDITOR &amp; 3D ARTIST · {t.hero.founded}
+          {locale === "fr" ? "MONTEUR VIDÉO & ARTISTE 3D" : "VIDEO EDITOR & 3D ARTIST"} · {t.hero.founded}
         </div>
         <div className="flex items-center gap-3">
           <Link href="/start-a-project" data-cursor className="btn-primary-glow">
@@ -588,17 +589,35 @@ export default function HeroScene({ onReady }: HeroSceneProps = {}) {
         </div>
       </div>
 
+      {/* ── Mobile CTA Cluster (Cleanly anchored above Scroll) ── */}
+      <div className="flex md:hidden items-center justify-center gap-2.5 absolute bottom-[4.4rem] inset-x-4 z-30 pointer-events-auto">
+        <Link
+          href="/start-a-project"
+          className="btn-primary-glow"
+          style={{ padding: "0.72rem 1.35rem", fontSize: "0.65rem" }}
+        >
+          {t.contact.cta} <span>→</span>
+        </Link>
+        <button
+          onClick={() => document.getElementById("work")?.scrollIntoView({ behavior: "smooth" })}
+          className="pill-btn glass-pill text-white/90 hover:text-white"
+          style={{ padding: "0.72rem 1.2rem", fontSize: "0.65rem" }}
+        >
+          {t.nav.work}
+        </button>
+      </div>
+
       {/* ── Scroll Down Animated Indicator ── */}
-      <div className="absolute bottom-8 left-6 z-30 md:bottom-8 md:right-10 md:left-auto md:z-30 md:flex md:items-center md:justify-end pointer-events-auto">
+      <div className="absolute bottom-5 inset-x-0 flex justify-center z-30 md:inset-x-auto md:bottom-8 md:right-10 md:left-auto md:justify-end pointer-events-auto">
         <div
           className="glass-pill flex items-center gap-3 cursor-pointer text-white/85 hover:text-white transition-colors px-4 py-2 rounded-full"
           data-cursor
           onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })}
         >
-          <span className="text-xs sm:text-[0.7rem] md:text-[0.62rem] font-mono tracking-[0.28em] font-bold md:font-normal">
-            SCROLL
+          <span className="text-[0.68rem] md:text-[0.62rem] font-mono tracking-[0.28em] font-bold md:font-normal">
+            {locale === "fr" ? "DÉFILER" : "SCROLL"}
           </span>
-          <span className="scroll-indicator text-lg md:text-sm text-[#FF5A4D]">↓</span>
+          <span className="scroll-indicator text-base md:text-sm text-[#FF5A4D]">↓</span>
         </div>
       </div>
     </section>

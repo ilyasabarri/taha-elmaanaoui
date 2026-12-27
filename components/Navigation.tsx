@@ -496,7 +496,7 @@ export default function Navigation() {
                       color: "rgba(255,255,255,0.48)",
                     }}
                   >
-                    ON COMMAND
+                    {locale === "fr" ? "SUR COMMANDE" : "ON COMMAND"}
                   </span>
                 </div>
 

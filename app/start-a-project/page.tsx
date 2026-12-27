@@ -21,18 +21,13 @@ const SERVICES_OPTIONS = {
   fr: [
     "Shorts / Reels / TikTok",
     "Publicités UGC & Produit",
-    "Video Sales Letters (VSL)",
+    "Vidéos de Vente (VSL)",
     "Publicités de Marque",
-    "Vlogs YouTube & Face Cam",
+    "Vlogs YouTube & Face Caméra",
     "Documentaires & Essais Vidéo",
     "Podcasts & Démos SaaS",
     "Montage Sur Commande",
   ],
-} as const;
-
-const BUDGET_OPTIONS = {
-  en: ["Under $500", "$500 – $1,500", "$1,500 – $3,000", "$3,000 – $5,000", "$5,000+", "Let's discuss"],
-  fr: ["Moins de 500 $", "500 $ – 1 500 $", "1 500 $ – 3 000 $", "3 000 $ – 5 000 $", "5 000 $+", "À discuter"],
 } as const;
 
 const TIMELINE_OPTIONS = {
@@ -47,7 +42,6 @@ type FormData = {
   referenceUrl: string;
   services: string[];
   brief: string;
-  budget: string;
   timeline: string;
 };
 
@@ -63,7 +57,6 @@ export default function StartAProjectPage() {
     referenceUrl: "",
     services: [],
     brief: "",
-    budget: "",
     timeline: "",
   });
   const [submitted, setSubmitted] = useState(false);
@@ -152,7 +145,6 @@ export default function StartAProjectPage() {
   }
 
   const serviceList = SERVICES_OPTIONS[locale];
-  const budgetList = BUDGET_OPTIONS[locale];
   const timelineList = TIMELINE_OPTIONS[locale];
 
   const stats =
@@ -282,7 +274,7 @@ export default function StartAProjectPage() {
                 }}
               >
                 {locale === "fr"
-                  ? "Partagez votre vision, vos rushs et vos objectifs. Je travaille directement avec vous sans intermédiaires et vous réponds sous 24h."
+                  ? "Partagez votre vision, vos vidéos et vos objectifs. Je travaille directement avec vous sans intermédiaires et vous réponds sous 24h."
                   : "Share your vision, footage, and goals. I work 1-on-1 with zero middle-men and reply within 24 hours with a clear production plan."}
               </p>
 
@@ -422,10 +414,10 @@ export default function StartAProjectPage() {
                     onBlur={() => setFocusedField(null)}
                   />
                   <StudioInput
-                    label={locale === "fr" ? "LIEN RÉFÉRENCE / RUSHS" : "REFERENCE / FOOTAGE LINK"}
+                    label={locale === "fr" ? "LIEN RÉFÉRENCE / VIDÉOS" : "REFERENCE / FOOTAGE LINK"}
                     id="referenceUrl"
                     type="url"
-                    placeholder="https://drive.google.com/... or YouTube"
+                    placeholder={locale === "fr" ? "https://drive.google.com/... ou YouTube" : "https://drive.google.com/... or YouTube"}
                     value={formData.referenceUrl}
                     onChange={(v) => setFormData((p) => ({ ...p, referenceUrl: v }))}
                     focused={focusedField === "referenceUrl"}
@@ -525,7 +517,7 @@ export default function StartAProjectPage() {
                 </div>
               </div>
 
-              {/* Step 03: Budget, Timeline & Brief */}
+              {/* Step 03: Timeline & Brief */}
               <div
                 className="form-reveal rounded-2xl p-6 md:p-8"
                 style={{
@@ -558,61 +550,11 @@ export default function StartAProjectPage() {
                       lineHeight: 1,
                     }}
                   >
-                    {locale === "fr" ? "BUDGET, DÉLAI & BRIEF" : "SCOPE & PROJECT BRIEF"}
+                    {locale === "fr" ? "DÉLAI & BRIEF DU PROJET" : "TIMELINE & PROJECT BRIEF"}
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-7">
-                  <div>
-                    <div
-                      style={{
-                        fontFamily: "var(--font-space-mono), monospace",
-                        fontSize: "0.58rem",
-                        letterSpacing: "0.24em",
-                        color: "rgba(255,255,255,0.72)",
-                        marginBottom: "0.85rem",
-                      }}
-                    >
-                      {locale === "fr" ? "BUDGET ESTIMÉ" : "BUDGET RANGE"}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {budgetList.map((opt) => {
-                        const active = formData.budget === opt;
-                        return (
-                          <button
-                            key={opt}
-                            type="button"
-                            data-cursor
-                            onClick={() =>
-                              setFormData((p) => ({
-                                ...p,
-                                budget: p.budget === opt ? "" : opt,
-                              }))
-                            }
-                            style={{
-                              fontFamily: "var(--font-space-mono), monospace",
-                              fontSize: "0.58rem",
-                              letterSpacing: "0.14em",
-                              padding: "0.52rem 0.95rem",
-                              borderRadius: "9999px",
-                              border: active
-                                ? "1px solid #FF5A4D"
-                                : "1px solid rgba(255,255,255,0.18)",
-                              background: active
-                                ? "rgba(226, 56, 41, 0.24)"
-                                : "rgba(255,255,255,0.03)",
-                              color: active ? "#ffffff" : "rgba(255,255,255,0.75)",
-                              cursor: "none",
-                              transition: "all 0.25s ease",
-                            }}
-                          >
-                            {opt}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
+                <div className="mb-7">
                   <div>
                     <div
                       style={{
@@ -757,18 +699,11 @@ export default function StartAProjectPage() {
                     }
                     active={formData.services.length > 0}
                   />
-                  <div className="grid grid-cols-2 gap-3 pt-1">
-                    <SummaryRow
-                      label={locale === "fr" ? "BUDGET" : "BUDGET"}
-                      value={formData.budget || "—"}
-                      active={Boolean(formData.budget)}
-                    />
-                    <SummaryRow
-                      label={locale === "fr" ? "DÉLAI" : "TIMELINE"}
-                      value={formData.timeline || "—"}
-                      active={Boolean(formData.timeline)}
-                    />
-                  </div>
+                  <SummaryRow
+                    label={locale === "fr" ? "DÉLAI" : "TIMELINE"}
+                    value={formData.timeline || "—"}
+                    active={Boolean(formData.timeline)}
+                  />
                 </div>
 
                 {submitError && (
@@ -1161,7 +1096,7 @@ function SuccessState({
   )}&body=${encodeURIComponent(
     `Reference: ${quoteId || "N/A"}\nName: ${formData.name}\nServices: ${
       formData.services.join(", ") || "N/A"
-    }\nBudget: ${formData.budget || "N/A"}\nTimeline: ${
+    }\nTimeline: ${
       formData.timeline || "N/A"
     }\n\nBrief:\n${formData.brief}`
   )}`;

@@ -24,6 +24,7 @@ const dancing = Dancing_Script({
 // Using a system fallback for Bebas Neue-style display; 
 // we'll load from Google Fonts via CSS
 export const metadata: Metadata = {
+  metadataBase: new URL("https://taha-elmaanaoui-studio.web.app"),
   title: "Taha El Maanaoui — Senior Video Editor & Post-Production Specialist",
   description:
     "Official portfolio of Taha El Maanaoui, senior solo video editor with over 500+ completed projects and 60+ global clients. Specializing in high-retention video edits across Shorts, VSLs, Commercials, Documentaries, UGC Ads, and custom post-production on command.",
@@ -43,6 +44,20 @@ export const metadata: Metadata = {
     title: "Taha El Maanaoui — Senior Video Editor",
     description: "High-retention cinematic video edits & custom post-production on demand.",
     type: "website",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Taha El Maanaoui — Senior Video Editor & 3D Artist",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Taha El Maanaoui — Senior Video Editor",
+    description: "High-retention cinematic video edits & custom post-production on demand.",
+    images: ["/og-image.jpg"],
   },
 };
 

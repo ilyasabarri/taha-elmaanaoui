@@ -116,7 +116,7 @@ export async function submitQuoteToFirestore(input: {
     company: (input.company || "").trim().slice(0, 140),
     referenceUrl: (input.referenceUrl || "").trim().slice(0, 300),
     services: Array.isArray(input.services) ? input.services.slice(0, 12) : [],
-    budget: budgetStr || "Not specified",
+    budget: budgetStr || "Quoted by Editor",
     estimatedValue,
     quoteAmount: null,
     timeline: timelineStr || "Flexible",

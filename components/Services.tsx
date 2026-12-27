@@ -13,7 +13,8 @@ interface ServiceMeta {
   group: Exclude<ServiceCategory, "all">;
   badgeEn: string;
   badgeFr: string;
-  specs: readonly string[];
+  specsEn: readonly string[];
+  specsFr: readonly string[];
 }
 
 const SERVICE_META: Record<string, ServiceMeta> = {
@@ -21,79 +22,92 @@ const SERVICE_META: Record<string, ServiceMeta> = {
     group: "ads",
     badgeEn: "VIRAL SHORT-FORM",
     badgeFr: "FORMAT COURT VIRAL",
-    specs: ["Hook Pacing", "Dynamic Captions", "SFX Design"],
+    specsEn: ["Hook Pacing", "Dynamic Captions", "SFX Design"],
+    specsFr: ["Accroche Rythmée", "Sous-Titres Animés", "Design Sonore"],
   },
   "02": {
     group: "ads",
     badgeEn: "PAID SOCIAL",
     badgeFr: "PUBLICITÉ SOCIALE",
-    specs: ["Native Hooks", "Scroll-Stoppers", "CTR Focus"],
+    specsEn: ["Native Hooks", "Scroll-Stoppers", "CTR Focus"],
+    specsFr: ["Hooks Natifs", "Impact Immédiat", "Optimisé CTR"],
   },
   "03": {
     group: "ads",
     badgeEn: "E-COMMERCE",
     badgeFr: "E-COMMERCE",
-    specs: ["Motion Badges", "Product Callouts", "ROAS Cut"],
+    specsEn: ["Motion Badges", "Product Callouts", "ROAS Cut"],
+    specsFr: ["Badges Animés", "Incrustations Produit", "Montage ROAS"],
   },
   "04": {
     group: "ads",
     badgeEn: "CONVERSION",
     badgeFr: "CONVERSION",
-    specs: ["Kinetic Type", "Pattern Interrupts", "Retention"],
+    specsEn: ["Kinetic Type", "Pattern Interrupts", "Retention"],
+    specsFr: ["Typo Cinétique", "Ruptures Visuelles", "Rétention"],
   },
   "05": {
     group: "brand",
     badgeEn: "CINEMA SPOT",
     badgeFr: "SPOT CINÉMA",
-    specs: ["Color Grading", "Soundscapes", "Brand Aura"],
+    specsEn: ["Color Grading", "Soundscapes", "Brand Aura"],
+    specsFr: ["Étalonnage", "Ambiance Sonore", "Image de Marque"],
   },
   "06": {
     group: "story",
     badgeEn: "CREATOR VLOG",
     badgeFr: "VLOG CRÉATEUR",
-    specs: ["Rhythm Flow", "Audio Polish", "Story Arc"],
+    specsEn: ["Rhythm Flow", "Audio Polish", "Story Arc"],
+    specsFr: ["Rythme Fluide", "Mixage Audio", "Arc Narratif"],
   },
   "07": {
     group: "story",
     badgeEn: "EDUCATIONAL",
     badgeFr: "ÉDUCATIF",
-    specs: ["B-Roll Layers", "Smooth Zooms", "Lower Thirds"],
+    specsEn: ["B-Roll Layers", "Smooth Zooms", "Lower Thirds"],
+    specsFr: ["Plans B-Roll", "Zooms Fluides", "Titrages"],
   },
   "08": {
     group: "story",
     badgeEn: "DOCUMENTARY",
     badgeFr: "DOCUMENTAIRE",
-    specs: ["Archival Flow", "3D / Motion", "Deep Narrative"],
+    specsEn: ["Archival Flow", "3D / Motion", "Deep Narrative"],
+    specsFr: ["Archives Animées", "3D / Motion", "Narration Immersive"],
   },
   "09": {
     group: "story",
     badgeEn: "MULTI-CAM",
     badgeFr: "MULTI-CAMÉRA",
-    specs: ["Angle Switching", "Studio Audio", "Clip Cuts"],
+    specsEn: ["Angle Switching", "Studio Audio", "Clip Cuts"],
+    specsFr: ["Changements d'Angle", "Audio Studio", "Extraits Courts"],
   },
   "10": {
     group: "brand",
     badgeEn: "SAAS & UI",
     badgeFr: "SAAS & UI",
-    specs: ["3D UI Zooms", "Cursor Flow", "Feature Spotlight"],
+    specsEn: ["3D UI Zooms", "Cursor Flow", "Feature Spotlight"],
+    specsFr: ["Zooms UI 3D", "Suivi Curseur", "Focus Produit"],
   },
   "11": {
     group: "brand",
     badgeEn: "EXPLAINER",
     badgeFr: "EXPLICATION",
-    specs: ["Motion Graphics", "Visual Metaphors", "Clarity"],
+    specsEn: ["Motion Graphics", "Visual Metaphors", "Clarity"],
+    specsFr: ["Motion Design", "Métaphores Visuelles", "Clarté"],
   },
   "12": {
     group: "brand",
     badgeEn: "CORPORATE",
     badgeFr: "ENTREPRISE",
-    specs: ["Clean Branding", "Multi-Lang Subs", "Modular"],
+    specsEn: ["Clean Branding", "Multi-Lang Subs", "Modular"],
+    specsFr: ["Charte Propre", "Sous-Titres Multi-Langues", "Modulaire"],
   },
   "13": {
     group: "brand",
     badgeEn: "MUSIC & VFX",
     badgeFr: "MUSIQUE & VFX",
-    specs: ["Beat Sync", "Speed Ramps", "Stylized Grade"],
+    specsEn: ["Beat Sync", "Speed Ramps", "Stylized Grade"],
+    specsFr: ["Synchro Rythme", "Speed Ramps", "Étalonnage Stylisé"],
   },
 };
 
@@ -106,7 +120,7 @@ export default function Services() {
   const categories = useMemo(
     () => [
       { id: "all" as const, label: locale === "fr" ? "TOUT VOIR" : "ALL DISCIPLINES" },
-      { id: "ads" as const, label: locale === "fr" ? "SHORTS & ADS" : "SHORTS & ADS" },
+      { id: "ads" as const, label: locale === "fr" ? "SHORTS & PUBS" : "SHORTS & ADS" },
       { id: "story" as const, label: locale === "fr" ? "YOUTUBE & STORY" : "YOUTUBE & STORY" },
       { id: "brand" as const, label: locale === "fr" ? "MARQUE & TECH" : "BRAND & TECH" },
     ],
@@ -417,7 +431,7 @@ export default function Services() {
                     className="relative z-10 flex flex-wrap items-center gap-1.5 pt-3.5"
                     style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
                   >
-                    {meta.specs.map((spec) => (
+                    {(locale === "fr" ? meta.specsFr : meta.specsEn).map((spec) => (
                       <span
                         key={spec}
                         className="px-2.5 py-1 rounded-md transition-colors duration-300 group-hover:border-[#FF5A4D]/35 group-hover:text-white/90"

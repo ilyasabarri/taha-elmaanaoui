@@ -7,7 +7,7 @@ import { useLang } from "@/lib/lang-context";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function About() {
-  const { t } = useLang();
+  const { t, locale } = useLang();
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
 
@@ -160,7 +160,7 @@ export default function About() {
                 color: "rgba(255,255,255,0.72)",
               }}
             >
-              SOLO VIDEO EDITOR
+              {locale === "fr" ? "MONTEUR VIDÉO INDÉPENDANT" : "SOLO VIDEO EDITOR"}
             </span>
           </div>
 
@@ -210,7 +210,7 @@ export default function About() {
                 color: "#ffffff",
               }}
             >
-              DISCOVER MY WORK
+              {locale === "fr" ? "DÉCOUVRIR MES PROJETS" : "DISCOVER MY WORK"}
             </span>
             <span
               className="transition-transform duration-300 group-hover:translate-x-2"

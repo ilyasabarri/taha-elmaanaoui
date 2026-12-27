@@ -289,7 +289,7 @@ export default function LegalPageLayout({
                 }}
               >
                 {locale === "fr"
-                  ? "Contactez directement Taha El Maanaoui à bornforarrt7@gmail.com."
+                  ? "Contactez directement Taha El Maanaoui à bornforarrt7@gmail.com ou démarrez un brief projet."
                   : "Reach out directly at bornforarrt7@gmail.com or start a new project brief."}
               </p>
             </div>

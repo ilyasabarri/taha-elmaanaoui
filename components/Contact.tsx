@@ -110,6 +110,7 @@ export default function Contact() {
               {splitChars(t.contact.title1)}
             </div>
             <div
+              className="transition-[text-shadow] duration-300 hover:[text-shadow:0_0_58px_rgba(255,90,77,0.65)]"
               style={{
                 fontSize: "clamp(3.8rem, 11.5vw, 11.5rem)",
                 color: "#FF5A4D",
@@ -170,7 +171,7 @@ export default function Contact() {
             <Link
               href="/start-a-project"
               data-cursor
-              className="group relative overflow-hidden inline-flex items-center hover:shadow-[0_0_38px_rgba(255,90,77,0.55)]"
+              className="group relative overflow-hidden inline-flex items-center hover:shadow-[0_0_38px_rgba(255,90,77,0.55)] active:scale-[0.98]"
               style={{
                 padding: "1.2rem 2.6rem",
                 border: "1px solid #FF5A4D",

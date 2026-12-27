@@ -453,14 +453,16 @@ export const translations = {
         },
       ],
       clients: [
-        "CREATOR MEDIA",
-        "SAAS SCALE",
-        "VOGUE LABS",
-        "APEX ADS",
-        "NARRATIVE STUDIO",
-        "PODCAST HUB",
-        "PRIME BRAND",
-        "ALPHA FILMS",
+        "MG FRANCE",
+        "99 GRILL",
+        "CONTROLA PROD",
+        "PODCASNA",
+        "LA LICORNE BLANCHE",
+        "AMANI STUDIO",
+        "MAGIC CARNATIONS",
+        "IQ COMMERCE",
+        "RARE EVENTS",
+        "ABBOU",
       ],
     },
     contact: {
@@ -491,7 +493,7 @@ export const translations = {
       scroll: "DÉFILER POUR EXPLORER",
       founded: "+500 PROJETS RÉALISÉS",
       description:
-        "CRÉATION DE MONTAGES VIDÉO CINÉMATOGRAPHIQUES À HAUTE RÉTENTION SUR DEMANDE",
+        "CRÉATION DE MONTAGES VIDÉO CINÉMATOGRAPHIQUES À HAUTE RÉTENTION & POST-PRODUCTION SUR DEMANDE",
       description2:
         "DES SHORTS AUX DOCUMENTAIRES, PUBLICITÉS ET VSL — SUR COMMANDE",
     },
@@ -500,11 +502,11 @@ export const translations = {
       title1: "CRÉER UN",
       title2: "IMPACT",
       title3: "VISUEL",
-      p1: "Je suis Taha El Maanaoui, monteur vidéo professionnel indépendant spécialisé dans la post-production à fort taux de conversion et cinématographique. Avec plus de 500 projets réalisés pour plus de 60 clients internationaux, je transforme des rushs bruts en histoires captives qui accrochent l'audience.",
-      p2: "Que vous ayez besoin de formats courts dynamiques, de VSL persuasives, de documentaires captivants ou de publicités de marque — je travaille sur commande pour concrétiser votre vision exacte avec précision et rapidité.",
+      p1: "Je suis Taha El Maanaoui, monteur vidéo professionnel indépendant spécialisé dans la post-production cinématographique à fort taux de conversion. Avec plus de 500 projets réalisés pour plus de 60 clients internationaux, je transforme vos vidéos brutes en histoires captivantes qui accrochent l'audience.",
+      p2: "Que vous ayez besoin de formats courts dynamiques, des VSL persuasives, de documentaires captivants ou de films publicitaires de marque — je travaille sur commande pour concrétiser votre vision exacte avec précision et rapidité.",
       stat1: { number: "500+", label: "Projets Livrés" },
       stat2: { number: "60+", label: "Clients Mondiaux" },
-      stat3: { number: "100%", label: "Montages Sur Commande" },
+      stat3: { number: "100%", label: "Montages Sur Mesure" },
     },
     services: {
       label: "SERVICES",
@@ -518,37 +520,37 @@ export const translations = {
         },
         {
           number: "02",
-          title: "UGC ADS",
+          title: "PUBLICITÉS UGC",
           desc: "Publicités vidéo UGC authentiques conçues pour convertir les spectateurs en acheteurs",
         },
         {
           number: "03",
-          title: "E-COMMERCE PRODUCT ADS",
+          title: "PUBLICITÉS PRODUITS E-COMMERCE",
           desc: "Publicités vidéo produit e-commerce à forte conversion avec badges animés",
         },
         {
           number: "04",
-          title: "VIDEO SALES LETTERS (VSL)",
+          title: "VIDÉOS DE VENTE (VSL)",
           desc: "Montages vidéo de vente persuasifs avec typographie cinétique et rythme percutant",
         },
         {
           number: "05",
-          title: "BRAND COMMERCIALS",
+          title: "SPOTS PUBLICITAIRES DE MARQUE",
           desc: "Montages cinématographiques avec design sonore, étalonnage et narration haut de gamme",
         },
         {
           number: "06",
-          title: "YOUTUBE VLOGS",
+          title: "VLOGS YOUTUBE",
           desc: "Montages vlogs voyage & lifestyle captivants avec rythme dynamique et mixage audio",
         },
         {
           number: "07",
-          title: "TALKING HEAD VIDEOS",
-          desc: "Montages vidéo éducatifs & créateurs avec B-roll, zooms et synthés épurés",
+          title: "VIDÉOS FACE CAMÉRA",
+          desc: "Montages vidéo éducatifs & créateurs avec B-roll, zooms et titrages épurés",
         },
         {
           number: "08",
-          title: "VIDEO DOCUMENTARIES / VIDEO ESSAYS",
+          title: "DOCUMENTAIRES / ESSAIS VIDÉO",
           desc: "Montages documentaires approfondis avec narration immersive et animation d'archives",
         },
         {
@@ -558,22 +560,22 @@ export const translations = {
         },
         {
           number: "10",
-          title: "SAAS PRODUCT DEMOS",
-          desc: "Présentations vidéo fluides d'interfaces logiciels SaaS avec zooms et voix off",
+          title: "DÉMOS PRODUITS SAAS",
+          desc: "Présentations vidéo fluides d'interfaces de logiciels SaaS avec zooms et voix off",
         },
         {
           number: "11",
-          title: "EXPLAINER VIDEOS",
-          desc: "Simplification de concepts complexes en histoires visuelles captivantes avec motion graphics",
+          title: "VIDÉOS EXPLICATIVES",
+          desc: "Simplification de concepts complexes en histoires visuelles captivantes en motion design",
         },
         {
           number: "12",
-          title: "CORPORATE TRAINING VIDEOS",
+          title: "VIDÉOS DE FORMATION ENTREPRISE",
           desc: "Modules vidéo de formation d'entreprise et d'intégration avec sous-titres multilingues",
         },
         {
           number: "13",
-          title: "MUSIC VIDEOS",
+          title: "CLIPS MUSICAUX",
           desc: "Montages de clips vidéo synchronisés sur le rythme musical avec effets visuels et étalonnage",
         },
       ],
@@ -660,7 +662,7 @@ export const translations = {
         },
         {
           id: "commercials",
-          label: "COMMERCIALS",
+          label: "PUBLICITÉS",
           headline: "SPOTS PUBLICITAIRES & FILMS DE MARQUE",
           summary:
             "Montages publicitaires haut de gamme conçus pour sublimer votre image grâce au rythme, à l'étalonnage et au mixage audio.",
@@ -675,7 +677,7 @@ export const translations = {
                 "Spot publicitaire nerveux de 21 secondes mêlant plans macro appétissants, étalonnage chaleureux et SFX cuisine.",
               year: "2026",
               duration: "00:21",
-              tags: ["Publicité", "Étalonnage", "Food Cinema"],
+              tags: ["Publicité", "Étalonnage", "Culinaire"],
               src: "/videos/com-01-99-grill.mp4",
               poster: "/videos/com-01-99-grill-poster.webp",
             },
@@ -709,7 +711,7 @@ export const translations = {
               number: "04",
               title: "GHAZI — FILM COMMERCIAL",
               client: "Ghazi",
-              category: "Publicité · Brand Story",
+              category: "Publicité · Histoire de Marque",
               description:
                 "Film publicitaire haut de gamme alliant continuité lumineuse, mixage sonore propre et montage éditorial soigné.",
               year: "2026",
@@ -735,7 +737,7 @@ export const translations = {
         },
         {
           id: "events",
-          label: "EVENTS",
+          label: "ÉVÉNEMENTS",
           headline: "AFTERMOVIES LIVE & TEMPS FORTS",
           summary:
             "Aftermovies vibrants capturant l'énergie du public, les jeux de lumière et les moments clés synchronisés au rythme.",
@@ -756,7 +758,7 @@ export const translations = {
             },
             {
               number: "02",
-              title: "RARE — RECAP SOIRÉE & SCÈNE",
+              title: "RARE — RÉCAP SOIRÉE & SCÈNE",
               client: "Rare Events",
               category: "Événements · Soirée",
               description:
@@ -773,7 +775,7 @@ export const translations = {
               client: "Gala Showcase",
               category: "Événements · Temps Forts",
               description:
-                "Montage des moments forts sublimé par un étalonnage cinématique cohérent et une progression rythmique fluide.",
+                "Montage des moments forts sublimé par un étalonnage cinématographique cohérent et une progression rythmique fluide.",
               year: "2026",
               duration: "00:53",
               tags: ["Temps Forts", "Étalonnage", "Narration"],
@@ -782,7 +784,7 @@ export const translations = {
             },
             {
               number: "04",
-              title: "SALIMA JOUR 1 — RECAP",
+              title: "SALIMA JOUR 1 — RÉCAP",
               client: "Salima Event",
               category: "Événements · Temps Forts",
               description:
@@ -810,22 +812,22 @@ export const translations = {
         },
         {
           id: "ugc",
-          label: "UGC CONTENT",
+          label: "CONTENU UGC",
           headline: "CONTENUS UGC & CRÉAS À FORTE CONVERSION",
           summary:
             "Publicités UGC natives et créas social media pensées pour accrocher dès les 3 premières secondes et maximiser la rétention.",
-          deliverables: ["Hooks 3 Secondes", "Sous-Titres Dynamiques", "Rétention"],
+          deliverables: ["Accroches 3 Secondes", "Sous-Titres Dynamiques", "Rétention"],
           projects: [
             {
               number: "01",
               title: "MAGIC CARNATIONS — PUB UGC",
               client: "Magic Carnations",
-              category: "UGC Content · Social Ads",
+              category: "Contenu UGC · Social Ads",
               description:
-                "Créa UGC authentique portée par un hook visuel immédiat, des sous-titres animés et un rythme orienté conversion.",
+                "Créa UGC authentique portée par une accroche visuelle immédiate, des sous-titres animés et un rythme orienté conversion.",
               year: "2026",
               duration: "00:45",
-              tags: ["Pub UGC", "Hook Visuel", "Sous-Titres"],
+              tags: ["Pub UGC", "Accroche Visuelle", "Sous-Titres"],
               src: "/videos/ugc-01-magic-carnations.mp4",
               poster: "/videos/ugc-01-magic-carnations-poster.webp",
             },
@@ -833,12 +835,12 @@ export const translations = {
               number: "02",
               title: "DARSTOP — CRÉA PERFORMANCE",
               client: "Darstop",
-              category: "UGC Content · Performance",
+              category: "Contenu UGC · Performance",
               description:
                 "Montage UGC social-first combinant plans B-roll dynamiques, hiérarchie de titres nette et accents sonores.",
               year: "2026",
               duration: "00:44",
-              tags: ["UGC Content", "Plans B-Roll", "Rétention"],
+              tags: ["Contenu UGC", "Plans B-Roll", "Rétention"],
               src: "/videos/ugc-02-darstop.mp4",
               poster: "/videos/ugc-02-darstop-poster.webp",
             },
@@ -846,7 +848,7 @@ export const translations = {
               number: "03",
               title: "IQ COMMERCE — RÉPONSE DIRECTE",
               client: "IQ Commerce",
-              category: "UGC Content · E-Commerce",
+              category: "Contenu UGC · E-Commerce",
               description:
                 "Format court de 30 secondes orienté performance avec preuves visuelles animées et découpage ultra-rythmé.",
               year: "2026",
@@ -859,7 +861,7 @@ export const translations = {
               number: "04",
               title: "ROGANI — PUB UGC CRÉATEUR",
               client: "Rogani",
-              category: "UGC Content · Social Ad",
+              category: "Contenu UGC · Pub Sociale",
               description:
                 "Montage UGC narratif structuré autour de hooks de rétention, B-roll dynamiques et sous-titres soignés.",
               year: "2026",
@@ -872,12 +874,12 @@ export const translations = {
               number: "05",
               title: "PARA5 — UGC PERFORMANCE",
               client: "Para5",
-              category: "UGC Content · Social Ads",
+              category: "Contenu UGC · Social Ads",
               description:
-                "Créa UGC orientée conversion associant authenticité créateur, callouts produit animés et accents SFX.",
+                "Créa UGC orientée conversion associant authenticité créateur, incrustations produit animées et accents SFX.",
               year: "2026",
               duration: "01:16",
-              tags: ["Paid Social", "Callouts Produit", "Pub UGC"],
+              tags: ["Social Ads", "Incrustations Produit", "Pub UGC"],
               src: "/videos/ugc-05-ccontent-para5.mp4",
               poster: "/videos/ugc-05-ccontent-para5-poster.webp",
             },
@@ -890,12 +892,12 @@ export const translations = {
       title: "LE MONTEUR",
       subtitle: "100% ARTISANAT SUR MESURE · SANS INTERMÉDIAIRES",
       members: [
-        { name: "+500 PROJETS", role: "Livrées dans le Monde Entier" },
-        { name: "+60 CLIENTS MONDIAUX", role: "Créateurs, Marque & Agences" },
-        { name: "PREMIERE PRO & AFTER EFFECTS", role: "Stack Principal de Montage & Motion" },
+        { name: "+500 PROJETS", role: "Livrés dans le Monde Entier" },
+        { name: "+60 CLIENTS MONDIAUX", role: "Créateurs, Marques & Agences" },
+        { name: "PREMIERE PRO & AFTER EFFECTS", role: "Outils Principaux de Montage & Motion" },
         { name: "DAVINCI RESOLVE & BLENDER", role: "Étalonnage & Éléments 3D" },
-        { name: "RYTHME & RÉTENTION", role: "Hooks & Transitions Dynamiques" },
-        { name: "DESIGN SONORE CINÉMATIQUE", role: "Effets Sonores & Mixage Audio" },
+        { name: "RYTHME & RÉTENTION", role: "Accroches & Transitions Dynamiques" },
+        { name: "DESIGN SONORE CINÉMATOGRAPHIQUE", role: "Effets Sonores & Mixage Audio" },
         { name: "RÉALISATION SUR DEMANDE", role: "Post-Production Sur Mesure" },
       ],
     },
@@ -905,13 +907,13 @@ export const translations = {
       items: [
         {
           quote:
-            "Taha a transformé nos rushs en une VSL virale qui a doublé notre taux de conversion dès la première semaine.",
+            "Taha a transformé nos vidéos en une VSL virale qui a doublé notre taux de conversion dès la première semaine.",
           author: "C. MARTIN",
           company: "Fondateur E-Commerce",
         },
         {
           quote:
-            "Travailler avec Taha est fluide. Délais rapides, sens aiguisé du rythme et étalonnage au sommet.",
+            "Travailler avec Taha est fluide. Délais rapides, sens aiguisé du rythme et étalonnage irréprochable.",
           author: "H. ROUSSEAU",
           company: "Directeur de Chaîne YouTube",
         },
@@ -923,14 +925,16 @@ export const translations = {
         },
       ],
       clients: [
-        "CREATOR MEDIA",
-        "SAAS SCALE",
-        "VOGUE LABS",
-        "APEX ADS",
-        "NARRATIVE STUDIO",
-        "PODCAST HUB",
-        "PRIME BRAND",
-        "ALPHA FILMS",
+        "MG FRANCE",
+        "99 GRILL",
+        "CONTROLA PROD",
+        "PODCASNA",
+        "LA LICORNE BLANCHE",
+        "AMANI STUDIO",
+        "MAGIC CARNATIONS",
+        "IQ COMMERCE",
+        "RARE EVENTS",
+        "ABBOU",
       ],
     },
     contact: {

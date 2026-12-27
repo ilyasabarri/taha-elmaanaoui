@@ -18,7 +18,7 @@ const BRACKET_MEDIA = [
 ] as const;
 
 export default function Team() {
-  const { t } = useLang();
+  const { t, locale } = useLang();
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
@@ -366,7 +366,7 @@ export default function Team() {
                   className="pill-btn text-white/90 hover:text-white"
                   style={{ cursor: "pointer" }}
                 >
-                  ← PREV
+                  ← {locale === "fr" ? "PRÉCÉDENT" : "PREV"}
                 </button>
                 <button
                   type="button"
@@ -376,7 +376,7 @@ export default function Team() {
                   className="pill-btn text-white/90 hover:text-white"
                   style={{ cursor: "pointer" }}
                 >
-                  NEXT →
+                  {locale === "fr" ? "SUIVANT" : "NEXT"} →
                 </button>
               </div>
             </div>

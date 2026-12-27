@@ -13,11 +13,11 @@ const SECTIONS: readonly LegalSection[] = [
     titleEn: "INFORMATION WE COLLECT",
     titleFr: "DONNÉES COLLECTÉES",
     bodyEn: [
-      "When you submit a project quote through the Start a Project form or contact us directly by email, we collect only the information you voluntarily provide: your name, email address, brand or channel name, optional reference/footage links, selected editing services, estimated budget, timeline, and project brief.",
+      "When you submit a project quote through the Start a Project form or contact us directly by email, we collect only the information you voluntarily provide: your name, email address, brand or channel name, optional reference/footage links, selected editing services, timeline, and project brief.",
       "We do not sell, rent, or trade your personal information or project details to third parties.",
     ],
     bodyFr: [
-      "Lorsque vous envoyez un brief via le formulaire Démarrer un Projet ou par e-mail, nous collectons uniquement les informations que vous fournissez volontairement : nom, adresse e-mail, marque ou chaîne, liens de référence/rushs optionnels, services choisis, budget estimé, délai et description du projet.",
+      "Lorsque vous envoyez un brief via le formulaire Démarrer un Projet ou par e-mail, nous collectons uniquement les informations que vous fournissez volontairement : nom, adresse e-mail, marque ou chaîne, liens de référence/vidéos optionnels, services choisis, délai et description du projet.",
       "Nous ne vendons, ne louons et ne partageons jamais vos données personnelles avec des tiers à des fins commerciales.",
     ],
   },
